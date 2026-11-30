@@ -46,6 +46,7 @@ li.fail { border-color: var(--warn); background: var(--warn-soft); }
 .tag { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
 .tag.auto { background: var(--ok-soft); color: var(--ok); }
 .tag.risk { background: var(--warn-soft); color: var(--warn); }
+.tag.self { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
 textarea { grid-column: 2; font: inherit; font-size: 14px; width: 100%; box-sizing: border-box; min-height: 0; resize: vertical; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); padding: 6px 8px; }
 textarea[hidden] { display: none; }
 .foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -59,7 +60,7 @@ textarea[hidden] { display: none; }
   <header>
     <span class="eyebrow">HY FLIP 신청 모듈 v1.0.3 · 2026-12-04 점검 · 12/5 오픈 · 12/14 17:00 마감</span>
     <h1>12/4 내부 테스트 점검표</h1>
-    <p class="sub">자동 테스트(35개)로는 확인할 수 없는 항목만 모았습니다. 테스트용 시트 사본에서 순서대로 진행하고, 항목마다 통과·실패를 누르세요. 실패하면 메모 칸에 무엇이 보였는지 적어 주세요. 기록은 이 브라우저에만 저장됩니다.</p>
+    <p class="sub">자동 테스트로는 확인할 수 없는 항목만 모았습니다. 테스트용 시트 사본에서 순서대로 진행하고, 항목마다 통과·실패를 누르세요. 실패하면 메모 칸에 무엇이 보였는지 적어 주세요. 기록은 이 브라우저에만 저장됩니다.</p>
   </header>
 
   <div class="summary" aria-live="polite">
@@ -70,6 +71,7 @@ textarea[hidden] { display: none; }
   <div class="legend">
     <span><span class="tag auto">자동 통과</span> 가짜 서버 테스트는 통과, 실제 환경에서 한 번 더 확인</span>
     <span><span class="tag risk">사람만</span> 자동 테스트로 확인 불가</span>
+    <span><span class="tag self">자동 점검</span> 사본에서 runSelfTest가 실제 구글 환경으로 확인 → 자동점검 탭 ✅면 체크</span>
   </div>
 
   <div id="sections"></div>
@@ -84,9 +86,10 @@ textarea[hidden] { display: none; }
 <script>
 const DATA = [
   { id: 'prep', title: '0. 준비 (테스트 전날까지)', desc: '실제 신청 페이지와 데이터를 건드리지 않도록 사본에서 합니다.', items: [
-    ['p1', '테스트용 시트 사본을 만들고 PDF 폴더도 테스트용으로 바꿨다', '사본 설정 탭의 PDF폴더ID가 HYFLIP_신청서PDF_테스트 폴더인지 확인', []],
-    ['p2', '사본에서 setup을 실행해 "설치 완료: 트리거 2개"가 나왔다', 'Apps Script 편집기 > setup 실행 > 실행 기록 확인', ['auto']],
-    ['p3', '사본을 웹 앱으로 배포하고 URL을 신청페이지URL에 넣었다', 'npm run deploy:test 또는 편집기에서 배포', []],
+    ['p0', '사본에 코드 5개(HyflipTools.gs 포함)를 붙여넣고 prepareTestCopy → runSelfTest를 실행했다', 'docs/자동점검_실행.md A1~A3. 자동점검 탭의 ❌가 0인지 확인', ['self']],
+    ['p1', '테스트용 시트 사본을 만들고 PDF 폴더도 테스트용으로 바꿨다', '사본 설정 탭의 PDF폴더ID가 HYFLIP_신청서PDF_테스트 폴더인지 확인', ['self']],
+    ['p2', '사본에서 setup을 실행해 "설치 완료: 트리거 2개"가 나왔다', 'Apps Script 편집기 > setup 실행 > 실행 기록 확인', ['auto', 'self']],
+    ['p3', '사본을 웹 앱으로 배포하고 URL을 신청페이지URL에 넣었다', '이미 배포가 있으면 배포 관리 > ✏️ > 버전: 새 버전(주소 유지), 처음이면 새 배포. 실행 기록의 웹 앱 줄이 새 버전 번호로 바뀌는지 확인', []],
     ['p4', '테스트 계정 3개를 준비했다', '교수 A(학교 계정), 행정팀(학교 계정), 개인 Gmail', []],
     ['p5', '설정 탭 날짜가 공문과 같다', '신청마감 2026-12-14 17:00, 개발기간 2026-12-15 ~ 2027-02-19, 담당자연락처 02-2220-1406', ['risk']],
   ]},
@@ -101,20 +104,20 @@ const DATA = [
     ['a6', '학기 열을 일반 텍스트로 바꾸지 않고 개설과목을 붙여넣어도 과목 검색이 된다', '사본의 개설과목 탭에 2027-1을 그대로 붙여넣어 날짜로 바뀌게 한 뒤 검색', ['auto']],
   ]},
   { id: 'submit', title: '2. 제출과 PDF', desc: '', items: [
-    ['s1', '제출하면 접수번호(FL-2027-1-001)가 화면에 나오고 PDF가 테스트 폴더에 생긴다', '', ['auto']],
+    ['s1', '제출하면 접수번호(FL-2027-1-001)가 화면에 나오고 PDF가 테스트 폴더에 생긴다', '', ['auto', 'self']],
     ['s2', '접수 안내 메일이 교수 A 메일함에 실제로 도착했다(참조 없음)', '스팸함도 확인. 발신 이름은 HY FLIP 에듀테크혁신팀', ['risk']],
     ['s3', 'PDF를 열어 한글이 깨지지 않고, 표가 잘리지 않고, 상단에 "대리신청" 표시가 없다', '주차별 설계 표와 긴 서술 칸을 특히 확인', ['risk']],
     ['s4', 'PDF 공유 알림 메일이 교수에게 가는지, 가도 괜찮은지 확인했다', '구글이 보기 권한 공유 알림을 보낼 수 있음', ['risk']],
-    ['s5', '신청목록의 학기 칸이 날짜가 아니라 2027-1로 보인다', '', ['auto']],
-    ['s6', '마감 전 수정해 다시 제출하면 PDF가 새로 바뀌고, 이전 PDF가 드라이브 휴지통에 있다', '버튼 이름이 "수정 내용 제출"인지도 확인', ['auto']],
+    ['s5', '신청목록의 학기 칸이 날짜가 아니라 2027-1로 보인다', '', ['auto', 'self']],
+    ['s6', '마감 전 수정해 다시 제출하면 PDF가 새로 바뀌고, 이전 PDF가 드라이브 휴지통에 있다', '버튼 이름이 "수정 내용 제출"인지도 확인', ['auto', 'self']],
     ['s7', '행정팀 계정으로 열면 교수 A의 신청서가 목록에 없고, 열 수도 없다', '', ['auto']],
     ['s8', '제출 완료 화면에 "서명한 신청서 1부를 그룹웨어 공문으로 제출, 개인정보서약서는 따로 내지 않음, 동의 내역은 PDF 마지막 쪽" 안내가 보인다', '11/25 결정: 온라인 동의로 서약서 대체. PDF 마지막 쪽 동의 내역(일시)과 접수안내 메일 문구도 확인', ['risk']],
   ]},
   { id: 'status', title: '3. 선정상태 변경 (담당자)', desc: '신청목록의 선정상태 칸을 드롭다운으로 바꿉니다. 실제 편집 트리거와 메일 수신은 실제 환경에서만 확인됩니다.', items: [
     ['t1', '심의중으로 바꾸면 메일이 가지 않는다', '', ['auto']],
-    ['t2', '미선정(사유 없음)이면 셀에 "메일 미발송" 메모가 붙고, 사유를 넣고 다시 고르면 메일이 도착한다', '', ['auto']],
-    ['t3', '보완요청은 보완내용·보완기한을 넣은 뒤 고르면 메일이 도착하고, 교수가 고쳐 제출하면 상태가 접수로 돌아간다', '', ['auto']],
-    ['t4', '선정으로 바꾸면 선정 메일이 도착한다', '', ['auto']],
+    ['t2', '미선정(사유 없음)이면 셀에 "메일 미발송" 메모가 붙고, 사유를 넣고 다시 고르면 메일이 도착한다', '', ['auto', 'self']],
+    ['t3', '보완요청은 보완내용·보완기한을 넣은 뒤 고르면 메일이 도착하고, 교수가 고쳐 제출하면 상태가 접수로 돌아간다', '', ['auto', 'self']],
+    ['t4', '선정으로 바꾸면 선정 메일이 도착한다', '', ['auto', 'self']],
     ['t5', '메일 4종의 제목·본문에 {중괄호}가 남지 않고 값이 제대로 들어갔다', '교수명, 과목명, 학기, 보완기한 등', ['risk']],
   ]},
   { id: 'sheet', title: '4. 시트와 운영', desc: '', items: [
@@ -130,7 +133,7 @@ let st = {};
 try { st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { st = {}; }
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const TAG = { auto: '<span class="tag auto">자동 통과</span>', risk: '<span class="tag risk">사람만</span>' };
+const TAG = { auto: '<span class="tag auto">자동 통과</span>', risk: '<span class="tag risk">사람만</span>', self: '<span class="tag self">자동 점검</span>' };
 
 document.getElementById('sections').innerHTML = DATA.map(sec => `
   <section>

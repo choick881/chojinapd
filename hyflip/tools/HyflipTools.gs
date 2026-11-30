@@ -279,6 +279,8 @@ function runSelfTest() {
     const piCell = cellOf(id, '개인정보삭제일'), piv = piCell.getValue();
     const ymd = function (d) { return d instanceof Date ? Utilities.formatDate(d, TZ, 'yyyy-MM-dd') : String(d || '(비어 있음)'); };
     rec('시트', '학기종료일 기록 = 2027-06-21', ymd(end) === '2027-06-21', ymd(end));
+    const sem = cellOf(id, '학기').getValue();
+    rec('시트', '신청목록 학기 칸 = 텍스트 2027-1(날짜로 안 바뀜)', typeof sem === 'string' && sem === '2027-1', String(sem));
     const want = end instanceof Date ? new Date(end.getFullYear() + 2, end.getMonth(), end.getDate()) : null;
     const piOk = piv instanceof Date && want && Math.abs(piv.getTime() - want.getTime()) <= 2 * 86400000;
     rec('시트', '개인정보삭제일 = 학기종료일 + 2년 (수식)', piOk, ymd(piv) + (piCell.getFormula() ? ' · 수식 있음' : ' · 수식 없음 → 2년 뒤 자동 삭제가 안 됨'));
