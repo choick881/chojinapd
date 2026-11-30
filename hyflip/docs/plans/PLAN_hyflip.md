@@ -55,7 +55,12 @@
 ## Phase 6 — 문서 (모듈 B와 같은 묶음)
 - [x] 기능정의서 검토의견 · 운영매뉴얼 · 이 PLAN · README 바로가기
 
+## Phase 6.5 — 실제 환경 자동 점검 도구 (11/30)
+- [x] `tools/HyflipTools.gs`: prepareTestCopy / runSelfTest / cleanupSelfTest / prepareRealSheet (시트 이름 안전장치)
+- [x] 게이트: `test/tools.test.js` 8개(가짜 GAS에서 전 과정·안전장치·수식 없음 감지) 통과, `npm run check`에 도구 파일 최신 여부 포함
+
 ## Phase 7 — 12/4 내부 테스트 · 12/5 오픈 (담당자)
+- [ ] [자동점검_실행.md](../자동점검_실행.md) A(테스트 사본 자동 점검) → B(실제 시트 배포, 교수님 배포 주소)
 - [ ] [테스트사본_만들기.md](../테스트사본_만들기.md)(브라우저만) 또는 `docs/배포자동화.md`(마법사)로 테스트용 사본에 배포
 - [ ] `docs/1204-checklist.html` 점검 — 자동 테스트·캡처로 못 보는 항목: **실제 PDF 변환 결과(글꼴·표)**, `현황` 탭 수식, 실제 메일 수신·드라이브 공유 알림
 - [x] 검토의견 A표 1~6번 확정(11/25)

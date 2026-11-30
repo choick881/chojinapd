@@ -3,7 +3,8 @@
 플립러닝(Smart-F/B) 콘텐츠 개발 신청을 받는 구글 Apps Script 웹 앱입니다.
 
 ## 바로가기
-- ⭐ 테스트 사본 만들기(브라우저만, 30분): [docs/테스트사본_만들기.md](docs/테스트사본_만들기.md)
+- ⭐ **자동 점검 → 교수님 배포 주소까지**: [docs/자동점검_실행.md](docs/자동점검_실행.md) (`tools/HyflipTools.gs`)
+- 테스트 사본 손으로 만들기(참고): [docs/테스트사본_만들기.md](docs/테스트사본_만들기.md)
 - 설치: [docs/설치가이드.md](docs/설치가이드.md) · 배포: [docs/배포자동화.md](docs/배포자동화.md)
 - 운영: [docs/운영매뉴얼.md](docs/운영매뉴얼.md)
 - 정의서 검토: [docs/기능정의서_검토의견.md](docs/기능정의서_검토의견.md)
@@ -21,7 +22,8 @@ src/                 ← Apps Script로 올라가는 코드 (clasp rootDir)
   Pdf.html           신청서 PDF 템플릿
 test/                ← 가짜 시트·드라이브·메일 위 자동 테스트 + 실제 신청서 샘플 4건(비식별)
 preview/             ← 로컬 미리보기 서버, 화면 자동 점검(Playwright)
-scripts/             ← 구글 설정 마법사, clasp 배포
+tools/               ← HyflipTools.gs: 편집기에 붙여넣는 자동 점검 도구(테스트 사본 준비·자동 점검·정리·실제 시트 준비)
+scripts/             ← 구글 설정 마법사, clasp 배포, build-tools(도구 파일 생성)
 ```
 
 ## 자동 테스트

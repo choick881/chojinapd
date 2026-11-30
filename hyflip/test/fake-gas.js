@@ -29,6 +29,15 @@ class FakeRange {
     return this;
   }
   clearContent() { for (let r = 0; r < this.nr; r++) for (let c = 0; c < this.nc; c++) this.sheet._set(this.row + r, this.col + c, ''); return this; }
+  setValues(vals) { vals.forEach((line, r) => line.forEach((v, c) => this.sheet._set(this.row + r, this.col + c, v))); return this; }
+  setNumberFormat() { return this; }
+  getNote() { return this.sheet.notes[this.row + ',' + this.col] || ''; }
+  getFormula() { return this.sheet._formula(this.row, this.col); }
+  getFormulas() {
+    const out = [];
+    for (let r = 0; r < this.nr; r++) { const line = []; for (let c = 0; c < this.nc; c++) line.push(this.sheet._formula(this.row + r, this.col + c)); out.push(line); }
+    return out;
+  }
   setNote(n) { this.sheet.notes[this.row + ',' + this.col] = n; return this; }
   clearNote() { delete this.sheet.notes[this.row + ',' + this.col]; return this; }
   getSheet() { return this.sheet; }
@@ -39,7 +48,10 @@ class FakeRange {
 }
 
 class FakeSheet {
-  constructor(name, rows) { this.name = name; this.rows = rows.map(r => r.slice()); this.notes = {}; }
+  constructor(name, rows) { this.name = name; this.rows = rows.map(r => r.slice()); this.notes = {}; this.formulaCols = {}; }
+  clear() { this.rows = []; this.notes = {}; return this; }
+  /** 실제 시트의 수식 열 흉내: 값이 비어 있고 수식 열이면 계산값을 돌려줌 */
+  _formula(r, c) { return (r > 1 && this.formulaCols[c] && this.rows[r - 1] && this.rows[r - 1][0]) ? '=FAKE()' : ''; }
   getName() { return this.name; }
   getLastRow() {
     for (let i = this.rows.length - 1; i >= 0; i--) if (this.rows[i].some(v => v !== '' && v != null)) return i + 1;
@@ -55,6 +67,7 @@ class FakeSheet {
   deleteRow(r) { this.rows.splice(r - 1, 1); }
   _get(r, c) {
     const line = this.rows[r - 1]; const v = line ? line[c - 1] : undefined;
+    if ((v === undefined || v === null || v === '') && this._formula(r, c)) return this.formulaCols[c](line, this);
     if (v === undefined || v === null) return '';
     // 테스트 쪽에서 만든 Date를 Code.gs 실행 환경의 Date로 바꿔 줍니다 (instanceof Date가 통하도록)
     if (this.DateCtor && Object.prototype.toString.call(v) === '[object Date]' && !(v instanceof this.DateCtor)) return new this.DateCtor(v.getTime());
@@ -115,9 +128,23 @@ function load(opts = {}) {
   const tabs = opts.sheets || defaultSheets();
   const sheets = {};
   Object.keys(tabs).forEach(n => { sheets[n] = new FakeSheet(n, tabs[n]); });
-  const state = { user: opts.user || 'prof.a@hanyang.ac.kr', mails: [], files: {}, trashed: [], triggers: [], uuid: 0 };
+  const state = { user: opts.user || 'prof.a@hanyang.ac.kr', mails: [], files: {}, trashed: [], triggers: [], uuid: 0, folders: {}, props: {} };
+  const iter = arr => { let i = 0; return { hasNext: () => i < arr.length, next: () => arr[i++] }; };
+  const folderObj = id => ({
+    id, getId: () => id, getName: () => state.folders[id] || 'PDF폴더',
+    createFile: blob => {
+      const fid = 'FILE' + pad(Object.keys(state.files).length + 1, 25);
+      const f = { id: fid, name: blob.name, folderId: id, viewers: [], getUrl: () => 'https://drive.google.com/file/d/' + fid + '/view', addViewer(e) { this.viewers.push(e); } };
+      state.files[fid] = f; return f;
+    }
+  });
 
-  const ss = { getSheetByName: n => sheets[n] || null, _id: 'SS' };
+  const ss = {
+    getSheetByName: n => sheets[n] || null, _id: 'SS',
+    getName: () => opts.name || 'HYFLIP_신청시스템_데이터시트',
+    getUrl: () => 'https://docs.google.com/spreadsheets/d/SS/edit',
+    insertSheet: n => { sheets[n] = new FakeSheet(n, []); sheets[n].DateCtor = ss._Date; return sheets[n]; }
+  };
   const ctx = {
     console,
     SpreadsheetApp: { getActive: () => ss, flush: () => {} },
@@ -133,17 +160,20 @@ function load(opts = {}) {
       createHtmlOutput: h => ({ setTitle() { return this; }, html: h })
     },
     DriveApp: {
-      getFolderById: id => ({
-        id,
-        createFile: blob => {
-          const fid = 'FILE' + pad(Object.keys(state.files).length + 1, 25);
-          const f = { id: fid, name: blob.name, viewers: [], getUrl: () => 'https://drive.google.com/file/d/' + fid + '/view', addViewer(e) { this.viewers.push(e); } };
-          state.files[fid] = f; return f;
-        }
-      }),
-      getFileById: id => ({ setTrashed: () => { state.trashed.push(id); } })
+      getFolderById: id => folderObj(id),
+      getFoldersByName: name => iter(Object.keys(state.folders).filter(id => state.folders[id] === name).map(folderObj)),
+      createFolder: name => { const id = 'FOLDER' + pad(Object.keys(state.folders).length + 1, 25); state.folders[id] = name; return folderObj(id); },
+      getFileById: id => {
+        const f = state.files[id];
+        const trash = () => { state.trashed.push(id); if (f) f.trashed = true; };
+        if (!f) return { setTrashed: trash };
+        return Object.assign(f, { getId: () => id, setTrashed: trash, isTrashed: () => !!f.trashed, getMimeType: () => 'application/pdf', getSize: () => 2048,
+          getParents: () => iter([folderObj(f.folderId)]) });
+      }
     },
-    MailApp: { sendEmail: (to, subject, body, opt) => state.mails.push({ to, subject, body, opt }) },
+    PropertiesService: { getScriptProperties: () => ({
+      getProperty: k => (k in state.props ? state.props[k] : null), setProperty: (k, v) => { state.props[k] = String(v); }, deleteProperty: k => { delete state.props[k]; } }) },
+    MailApp: { sendEmail: (to, subject, body, opt) => state.mails.push({ to, subject, body, opt }), getRemainingDailyQuota: () => 1500 - state.mails.length },
     ScriptApp: {
       getProjectTriggers: () => state.triggers.map(h => ({ getHandlerFunction: () => h })),
       newTrigger: h => {
@@ -156,9 +186,12 @@ function load(opts = {}) {
   vm.createContext(ctx);
   const CtxDate = vm.runInContext('Date', ctx);
   Object.values(sheets).forEach(sh => { sh.DateCtor = CtxDate; });
+  ss._Date = CtxDate;
   const code = fs.readFileSync(path.join(SRC, 'Code.gs'), 'utf8');
   // const/let 최상위 선언도 ctx에서 보이도록 끝에 노출 코드를 붙입니다.
   vm.runInContext(code + '\n;this.__SHEET = SHEET; this.__EVAL = EVAL_DEFAULT;', ctx, { filename: 'Code.gs' });
+  // 같은 프로젝트에 함께 붙여넣는 파일(예: tools/HyflipTools.gs)
+  (opts.extra || []).forEach(f => vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: path.basename(f) }));
 
   return {
     g: ctx, ss, state,
