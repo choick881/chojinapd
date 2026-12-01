@@ -18,7 +18,8 @@ const OTHER = 'prof.lee@hanyang.ac.kr';
   const browser = await chromium.launch();
   const problems = [];
   const scale = Number(process.env.SCALE || 2);
-  const shot = (page, name, full = true) => page.screenshot({ path: path.join(OUT, name + '.png'), fullPage: full });
+  // 테두리 색 전환(0.15초) 중에 찍히지 않도록 잠깐 기다린 뒤 캡처
+  const shot = async (page, name, full = true) => { await page.waitForTimeout(350); await page.screenshot({ path: path.join(OUT, name + '.png'), fullPage: full }); };
   const dialogs = [];
   const watch = (page) => {
     page.on('pageerror', (e) => problems.push('JS 오류: ' + e.message));
@@ -30,7 +31,9 @@ const OTHER = 'prof.lee@hanyang.ac.kr';
     if (over > 1) problems.push(where + ': 가로 스크롤 ' + over + 'px');
   };
   const lastDialog = () => dialogs[dialogs.length - 1] || '';
-  const next = async (page) => { await page.click('.btns button.primary:has-text("다음")'); await page.waitForTimeout(250); };
+  // 새 화면은 오류를 알림창 대신 단계 위 빨간 박스(#errTop)로 보여 줍니다
+  const errText = async (page) => ((await page.$('#errTop')) ? await page.textContent('#errTop') : '') || lastDialog();
+  const next = async (page) => { await page.click('.navbar button.primary:has-text("다음")'); await page.waitForTimeout(250); };
   const fill = (page, p, v) => page.fill(`[data-p="${p}"]`, String(v));
   const pick = (page, p, v) => page.selectOption(`[data-p="${p}"]`, v);
   // 주차는 접혀 있을 수 있으므로 사람처럼 주차 제목을 눌러 펼친 뒤 유형을 고릅니다
@@ -44,11 +47,11 @@ const OTHER = 'prof.lee@hanyang.ac.kr';
   const ctx = await browser.newContext({ viewport: { width: 375, height: 812 }, deviceScaleFactor: scale });
   const p = await ctx.newPage(); watch(p);
   await p.goto(base + '/?as=' + DEFAULT_USER);
-  await p.waitForSelector('.app-card');
-  // 모바일은 표 대신 카드 목록
-  if (await p.isVisible('.app-table')) problems.push('모바일에서 내 신청서 표가 보임(카드여야 함)');
-  if ((await p.$$('.app-card')).length !== 2) problems.push('모바일 카드 개수 오류');
-  const cardBtnH = await p.$eval('.app-card .acts button', (b) => b.getBoundingClientRect().height);
+  await p.waitForSelector('.app-row:not(.head)');
+  // 모바일은 표 머리줄 없이 카드처럼 쌓인 목록
+  if (await p.isVisible('.app-row.head')) problems.push('모바일에서 목록 머리줄이 보임(카드형이어야 함)');
+  if ((await p.$$('.app-row:not(.head)')).length !== 2) problems.push('모바일 목록 개수 오류');
+  const cardBtnH = await p.$eval('.app-row .acts button', (b) => b.getBoundingClientRect().height);
   if (cardBtnH < 36) problems.push('카드 버튼이 너무 작음: ' + cardBtnH + 'px');
   const homeText = await p.textContent('#app');
   if (!/FL-2027-1-001/.test(homeText) || !/\(미제출\)/.test(homeText)) problems.push('내 신청서 목록에 제출·미제출 건이 보이지 않음');
@@ -58,9 +61,9 @@ const OTHER = 'prof.lee@hanyang.ac.kr';
 
   // 안내·동의: 동의 없이 다음 → 막힘
   await p.click('button:has-text("새 신청서 작성")');
-  await p.waitForSelector('.steps');
+  await p.waitForSelector('.step-head');
   await next(p);
-  if (!/필수 동의/.test(lastDialog())) problems.push('필수 동의 없이 다음으로 넘어감: ' + lastDialog());
+  if (!/필수 동의/.test(await errText(p))) problems.push('필수 동의 없이 다음으로 넘어감: ' + await errText(p));
   await p.check('[data-p="consent.required"]');
   await shot(p, '02-mobile-consent');
   await next(p);
@@ -72,12 +75,12 @@ const OTHER = 'prof.lee@hanyang.ac.kr';
   await shot(p, '03-mobile-search', false);
   await p.click('#qres [data-i="0"]');
   await p.waitForTimeout(200);
-  const code = await p.inputValue('[data-p="basic.courseCode"]');
-  const nameEn = await p.inputValue('[data-p="basic.nameEn"]');
-  if (code !== 'EDU3021' || !nameEn) problems.push('과목 선택 자동 채움 안 됨: ' + code + ' / ' + nameEn);
+  const picked = (await p.textContent('.picked')) || '';
+  if (!/EDU3021/.test(picked) || !/Seminar in Educational Technology/.test(picked)) problems.push('과목 선택 요약 카드 오류: ' + picked);
+  if (await p.$('[data-p="basic.credits"], [data-p="basic.majorType"], [data-p="basic.courseCode"]')) problems.push('기본정보에 중복·선택 칸이 남아 있음');
   // 다음을 누르면 비어 있는 필수 항목 안내
   await next(p);
-  if (!/직위/.test(lastDialog())) problems.push('기본정보 필수 항목 안내 누락: ' + lastDialog());
+  if (!/직위/.test(await errText(p))) problems.push('기본정보 필수 항목 안내 누락: ' + await errText(p));
   await fill(p, 'basic.prof', '김교수');
   await fill(p, 'basic.position', '부교수');
   await fill(p, 'basic.org', '사범대학 교육공학과');
@@ -85,8 +88,8 @@ const OTHER = 'prof.lee@hanyang.ac.kr';
   await pick(p, 'basic.creditPlan', '3학점(온1.5+오1.5)');
   await pick(p, 'basic.devType', '신규');
   await pick(p, 'basic.shootType', '셀프스튜디오');
-  const auto = await p.inputValue('#videoWeeksAuto');
-  if (!/^14주/.test(auto)) problems.push('영상 주차 자동 계산 표시 오류: ' + auto);
+  const stale = await p.$$eval('.invalid, .invalid-box', (e) => e.map((x) => x.dataset.p || x.className));
+  if (stale.length) problems.push('값을 넣은 뒤에도 빨간 표시가 남음: ' + stale.join(','));
   await noHScroll(p, '모바일 기본정보');
   await shot(p, '04-mobile-basic');
   await next(p);
@@ -100,11 +103,11 @@ const OTHER = 'prof.lee@hanyang.ac.kr';
   await p.waitForSelector('#evalSum');
   for (const k of ['pre', 'inClass', 'post']) await fill(p, 'strategy.' + k, '미리보기 입력 — ' + k);
   await fill(p, 'strategy.evalItems.0.pct', 20);
-  const sumCls = await p.getAttribute('#evalSum', 'class');
-  if (!/bad/.test(sumCls)) problems.push('평가 비율 110%인데 합계 경고 표시 없음');
+  const sumCls = await p.getAttribute('#sumBar', 'class');
+  if (/good/.test(sumCls) || !/110%/.test(await p.textContent('#evalSum'))) problems.push('평가 비율 110%인데 합계 경고 표시 없음');
   await shot(p, '05-mobile-eval-110');
   await next(p);
-  if (!/100%/.test(lastDialog())) problems.push('평가 비율 110%로 다음 단계 진행됨: ' + lastDialog());
+  if (!/100%/.test(await errText(p))) problems.push('평가 비율 110%로 다음 단계 진행됨: ' + await errText(p));
   await fill(p, 'strategy.evalItems.0.pct', 10);
   await next(p);
 
@@ -126,7 +129,7 @@ const OTHER = 'prof.lee@hanyang.ac.kr';
   for (const i of [0, 1, 2, 3, 4, 5, 8]) { await weekType(p, i, '오프라인'); }
   await p.waitForTimeout(150);
   await next(p);
-  if (!/8주 이상/.test(lastDialog())) problems.push('영상 7주인데 다음 단계로 넘어감: ' + lastDialog());
+  if (!/8주 이상/.test(await errText(p))) problems.push('영상 7주인데 다음 단계로 넘어감: ' + await errText(p));
   for (const i of [0, 1, 2, 3, 4, 5, 8]) { await weekType(p, i, '영상'); }
   await p.waitForTimeout(150);
   await noHScroll(p, '모바일 주차별 설계');
@@ -137,9 +140,9 @@ const OTHER = 'prof.lee@hanyang.ac.kr';
   await p.waitForSelector('button:has-text("제출")');
   await shot(p, '07-mobile-confirm');
   const before = env.state.mails.length;
-  await p.click('.btns button.primary:has-text("제출")');
-  await p.waitForSelector('.notice.ok', { timeout: 10000 });
-  const doneText = await p.textContent('.notice.ok');
+  await p.click('.navbar button.primary:has-text("제출")');
+  await p.waitForSelector('.receipt .rid', { timeout: 10000 });
+  const doneText = await p.textContent('.receipt');
   const m = doneText.match(/FL-2027-1-\d{3}/);
   if (!m) problems.push('접수번호 표시 없음: ' + doneText);
   const doneAll = await p.textContent('#app');
@@ -169,7 +172,7 @@ const OTHER = 'prof.lee@hanyang.ac.kr';
   // 다른 교수: 내 목록에 남의 신청 없음 + 접수번호로 직접 열어도 막힘
   const o = await ctx.newPage(); watch(o);
   await o.goto(base + '/?as=' + OTHER);
-  await o.waitForSelector('.card h2');
+  await o.waitForSelector('#app h2');
   const otherText = await o.textContent('#app');
   if (/FL-2027-1-/.test(otherText)) problems.push('다른 교수 화면에 남의 신청서가 보임');
   const peek = await o.evaluate((id) => fetch('/__api/loadApp', { method: 'POST', body: JSON.stringify([id]) }).then((r) => r.json()), m ? m[0] : 'FL-2027-1-001');
@@ -187,12 +190,12 @@ const OTHER = 'prof.lee@hanyang.ac.kr';
     const c = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale });
     const t = await c.newPage(); watch(t);
     await t.goto(base + '/?as=' + DEFAULT_USER);
-    await t.waitForSelector('.app-table tr td');
-    if (await t.isVisible('.app-cards')) problems.push(tag + ': 카드 목록이 표와 함께 보임');
+    await t.waitForSelector('.app-row:not(.head)');
+    if (!(await t.isVisible('.app-row.head'))) problems.push(tag + ': 목록 머리줄(표 형식)이 안 보임');
     await noHScroll(t, tag + ' 첫 화면');
     await shot(t, (tag === 'tablet' ? '12' : '14') + '-' + tag + '-home');
     // 임시저장본(샘플C) 다시 열기 → 저장된 단계(주차별 설계)로 열림
-    await t.click('tr:has-text("(미제출)") button');
+    await t.click('.app-row:has-text("(미제출)") button:has-text("열기")');
     await t.waitForSelector('#videoCount');
     await noHScroll(t, tag + ' 주차별 설계');
     await shot(t, (tag === 'tablet' ? '13' : '15') + '-' + tag + '-draft-weeks', false);

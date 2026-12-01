@@ -8,9 +8,9 @@
   "results": [
     {
       "group": "A",
-      "name": "과목 검색 → 자동 채움",
+      "name": "과목 검색 → 요약 카드",
       "ok": true,
-      "detail": "TEST0001"
+      "detail": "TEST0001-01 · 문화산업의회계및세무 Accounting & Taxation · 경영학과 · 3학점 "
     },
     {
       "group": "A",
@@ -28,7 +28,7 @@
       "group": "A",
       "name": "주차별 설계 통과",
       "ok": true,
-      "detail": "6. 확인·제출"
+      "detail": "확인 및 제출"
     },
     {
       "group": "A",
@@ -80,9 +80,9 @@
     },
     {
       "group": "C",
-      "name": "과목 검색 → 자동 채움",
+      "name": "과목 검색 → 요약 카드",
       "ok": true,
-      "detail": "TEST0003"
+      "detail": "TEST0003-01 · 지속가능경영시스템 Sustainable Management System · 경영공학"
     },
     {
       "group": "C",
@@ -100,7 +100,7 @@
       "group": "C",
       "name": "주차별 설계 통과",
       "ok": true,
-      "detail": "6. 확인·제출"
+      "detail": "확인 및 제출"
     },
     {
       "group": "C",
@@ -152,9 +152,9 @@
     },
     {
       "group": "D",
-      "name": "과목 검색 → 자동 채움",
+      "name": "과목 검색 → 요약 카드",
       "ok": true,
-      "detail": "TEST0004"
+      "detail": "TEST0004-01 · 고급표현학습 Advanced Representation Learning · 인공지능"
     },
     {
       "group": "D",
@@ -172,7 +172,7 @@
       "group": "D",
       "name": "주차별 설계 통과",
       "ok": true,
-      "detail": "6. 확인·제출"
+      "detail": "확인 및 제출"
     },
     {
       "group": "D",
@@ -224,9 +224,9 @@
     },
     {
       "group": "B",
-      "name": "과목 검색 → 자동 채움",
+      "name": "과목 검색 → 요약 카드",
       "ok": true,
-      "detail": "TEST0002"
+      "detail": "TEST0002-01 · 아동건강간호 CHILD HEALTH NURSING · 간호학과 · 2학점 · 권장 "
     },
     {
       "group": "B",
@@ -262,7 +262,7 @@
       "group": "B",
       "name": "Smart-B로 바꾸면 최소 4주 기준 통과",
       "ok": true,
-      "detail": "6. 확인·제출"
+      "detail": "확인 및 제출"
     },
     {
       "group": "B",

@@ -58,16 +58,18 @@ function installClock(env) {
     page.on('dialog', (d) => { dialogs.push(d.message()); d.accept(); });
   };
   const lastDialog = () => dialogs[dialogs.length - 1] || '';
+  // 새 화면은 오류를 알림창 대신 단계 위 빨간 박스(#errTop)로 보여 줍니다
+  const errText = async (p) => ((await p.$('#errTop')) ? await p.textContent('#errTop') : '') || lastDialog();
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: SCALE });
   const pdfCtx = await browser.newContext({ viewport: { width: 794, height: 1123 }, deviceScaleFactor: SCALE });
 
   // 화면 조작 도우미
-  const next = async (p) => { await p.click('.btns button.primary:has-text("다음")'); await p.waitForTimeout(200); };
-  const prev = async (p) => { await p.click('.btns button:has-text("이전")'); await p.waitForTimeout(150); };
+  const next = async (p) => { await p.click('.navbar button.primary:has-text("다음")'); await p.waitForTimeout(200); };
+  const prev = async (p) => { await p.click('.navbar button:has-text("이전")'); await p.waitForTimeout(150); };
   const fill = (p, k, v) => p.fill(`[data-p="${k}"]`, S(v));
   const pick = (p, k, v) => p.selectOption(`[data-p="${k}"]`, S(v));
   const openWeek = async (p, i) => { const d = p.locator('details').nth(i); if (!(await d.evaluate((el) => el.open))) await d.locator('summary').click(); };
-  const step = (p) => p.$eval('.steps span.on', (el) => el.textContent);
+  const step = (p) => p.$eval('.step-head h2', (el) => el.textContent);
 
   /** 샘플 1건을 화면에서 1~5단계까지 입력. 주차별 설계(5단계)에서 '다음'을 누르기 직전까지. */
   async function enter(p, s, k) {
@@ -84,10 +86,10 @@ function installClock(env) {
     await p.waitForSelector('#qres [data-i]');
     await p.click('#qres [data-i="0"]');
     await p.waitForTimeout(150);
-    check(TAG[k], '과목 검색 → 자동 채움', (await p.inputValue('[data-p="basic.courseCode"]')) === b.courseCode, await p.inputValue('[data-p="basic.courseCode"]'));
-    for (const f of ['section', 'nameKo', 'nameEn', 'dept', 'grade', 'credits', 'prof', 'position', 'org']) await fill(p, 'basic.' + f, b[f]);
+    const picked = (await p.textContent('.picked')) || '';
+    check(TAG[k], '과목 검색 → 요약 카드', picked.includes(b.courseCode) && picked.includes(b.nameKo), picked.replace(/\s+/g, ' ').trim().slice(0, 60));
+    for (const f of ['prof', 'position', 'org']) await fill(p, 'basic.' + f, b[f]);
     if (d.consent.optional && b.phone) await fill(p, 'basic.phone', b.phone);
-    await pick(p, 'basic.majorType', b.majorType);
     await pick(p, 'basic.classType', b.classType);      // 다시 그려짐
     await pick(p, 'basic.creditPlan', b.creditPlan);
     await pick(p, 'basic.devType', b.devType);
@@ -101,7 +103,7 @@ function installClock(env) {
     for (const f of ['pre', 'inClass', 'post']) await fill(p, 'strategy.' + f, st[f]);
     let rows = await p.$$eval('[data-p$=".name"][data-p^="strategy.evalItems"]', (e) => e.length);
     while (rows < items.length) { await p.click('button:has-text("+ 평가항목 추가")'); rows++; }
-    while (rows > items.length) { await p.click('table button.link:has-text("삭제")'); rows--; }
+    while (rows > items.length) { await p.click('.eval .btn-link:has-text("삭제")'); rows--; }
     for (let i = 0; i < items.length; i++) {
       await fill(p, `strategy.evalItems.${i}.name`, items[i].name);
       await fill(p, `strategy.evalItems.${i}.pct`, items[i].pct);
@@ -133,7 +135,7 @@ function installClock(env) {
     if (!row) return check(TAG[k], '저장 내용 = 원본', false, '신청상세 행 없음');
     const got = JSON.parse(row['데이터(JSON)']), d = s.data, diff = [];
     const eq = (label, a, b) => { if (S(a) !== S(b)) diff.push(label + ': "' + S(a).slice(0, 20) + '" ≠ "' + S(b).slice(0, 20) + '"'); };
-    ['courseCode', 'section', 'nameKo', 'nameEn', 'dept', 'grade', 'majorType', 'credits', 'prof', 'org', 'position', 'classType', 'creditPlan', 'devType', 'shootType']
+    ['courseCode', 'section', 'nameKo', 'nameEn', 'dept', 'grade', 'credits', 'prof', 'org', 'position', 'classType', 'creditPlan', 'devType', 'shootType']
       .forEach((f) => eq('basic.' + f, got.basic[f], d.basic[f]));
     eq('basic.phone', got.basic.phone, d.consent.optional ? d.basic.phone : got.basic.phone);
     Object.keys(d.overview).forEach((f) => eq('overview.' + f, got.overview[f], d.overview[f]));
@@ -171,13 +173,13 @@ function installClock(env) {
     await enter(p, s, k);
     await shot(p, `${TAG[k]}-1-weeks`);
     await next(p);
-    const passed = /확인·제출/.test(await step(p));
-    check(TAG[k], '주차별 설계 통과', passed, passed ? await step(p) : lastDialog());
+    const passed = /확인 및 제출/.test(await step(p));
+    check(TAG[k], '주차별 설계 통과', passed, passed ? await step(p) : await errText(p));
     if (!passed) { await p.close(); continue; }
     await shot(p, `${TAG[k]}-2-confirm`);
     const before = env.state.mails.length;
-    await p.click('.btns button.primary:has-text("제출")');
-    await p.waitForSelector('.notice.ok', { timeout: 15000 }).catch(() => {});
+    await p.click('.navbar button.primary:has-text("제출")');
+    await p.waitForSelector('.receipt .rid', { timeout: 15000 }).catch(() => {});
     const done = (await p.textContent('#app')) || '';
     const m = done.match(/FL-2027-1-\d{3}/);
     check(TAG[k], '제출 → 접수번호', !!m, m ? m[0] : done.slice(0, 80));
@@ -196,7 +198,8 @@ function installClock(env) {
     const k = 1, s = samples[k], p = await ctx.newPage(); watch(p);
     await enter(p, s, k);
     await next(p);
-    check('B', '화면: Smart-F 영상 4주 → 다음 단계 차단', /8주 이상/.test(lastDialog()) && /주차별 설계/.test(await step(p)), lastDialog().split('\n').pop());
+    const bErr = await errText(p);
+    check('B', '화면: Smart-F 영상 4주 → 다음 단계 차단', /8주 이상/.test(bErr) && /주차별/.test(await step(p)), bErr.replace(/\s+/g, ' ').trim().split('요.').slice(-2).join('요.'));
     await shot(p, 'B-1-blocked', false);
     const srv = await p.evaluate(() => new Promise((res) => google.script.run.withSuccessHandler(res).withFailureHandler((e) => res({ ok: false, errors: [String(e.message)] })).submitApp({ id: S.id, data: S.data })));
     check('B', '서버: 화면을 우회해 제출해도 거절', srv.ok === false && srv.errors.some((e) => /8주 이상/.test(e)), (srv.errors || []).join(' / '));
@@ -204,9 +207,9 @@ function installClock(env) {
     for (let i = 0; i < 3; i++) await prev(p);
     await pick(p, 'basic.classType', 'Smart-B');
     for (let i = 0; i < 4; i++) await next(p);
-    check('B', 'Smart-B로 바꾸면 최소 4주 기준 통과', /확인·제출/.test(await step(p)), await step(p));
-    await p.click('.btns button.primary:has-text("제출")');
-    await p.waitForSelector('.notice.ok', { timeout: 15000 }).catch(() => {});
+    check('B', 'Smart-B로 바꾸면 최소 4주 기준 통과', /확인 및 제출/.test(await step(p)), await step(p));
+    await p.click('.navbar button.primary:has-text("제출")');
+    await p.waitForSelector('.receipt .rid', { timeout: 15000 }).catch(() => {});
     const m = ((await p.textContent('#app')) || '').match(/FL-2027-1-\d{3}/);
     check('B', 'Smart-B 접수', !!m, m ? m[0] : '');
     if (m) ids[k] = m[0];
@@ -265,12 +268,12 @@ function installClock(env) {
     setNow('2026-12-20T10:00:00+09:00');   // 신청 마감(12/14 17:00) 이후
     const p = await ctx.newPage(); watch(p);
     await p.goto(base + '/?as=' + u);
-    await p.waitForSelector('.app-table');
+    await p.waitForSelector('.apps');
     const home = await p.textContent('#app');
     check('C', '마감 후 화면: 신청기간 아님 안내 + 보완요청 건은 "열기·수정"', /신청기간이 아닙니다/.test(home) && /보완요청/.test(home) && /열기·수정/.test(home));
     await shot(p, 'C-4-after-deadline-fix-request', false);
-    await p.click('tr:has-text("보완요청") button');
-    await p.waitForSelector('.steps');
+    await p.click('.app-row:has-text("보완요청") button:has-text("열기")');
+    await p.waitForSelector('.step-head');
     check('C', '보완요청 건 열면 수정 가능 상태', !(await p.isVisible('text=현재 수정할 수 없는 상태')));
     await p.close();
     env.setUser(u);

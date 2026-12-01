@@ -14,7 +14,8 @@ const html = fs.readFileSync(path.join(__dirname, '..', 'src', 'Index.html'), 'u
 const script = html.slice(html.lastIndexOf('<script>') + 8, html.lastIndexOf('</script>'));
 
 function el() {
-  return { innerHTML: '', textContent: '', style: {}, disabled: false, addEventListener() {}, querySelectorAll: () => [] };
+  return { innerHTML: '', textContent: '', style: {}, disabled: false, addEventListener() {}, querySelectorAll: () => [],
+    scrollIntoView() {}, closest: () => null, classList: { add() {}, remove() {}, toggle() {}, contains: () => false } };
 }
 
 /** 화면 + 가짜 서버. delayMs만큼 늦게 응답합니다. */
@@ -49,7 +50,7 @@ function boot({ delayMs = 30, user } = {}) {
   const ctx = {
     console, setTimeout, clearTimeout, Promise,
     google: { script: { get run() { return run(); } } },
-    document: { getElementById: id => (els[id] = els[id] || el()), querySelectorAll: () => [] },
+    document: { getElementById: id => (els[id] = els[id] || el()), querySelectorAll: () => [], querySelector: () => null, body: el() },
     window: { scrollTo() {} },
     alert: m => ui.alerts.push(m),
     confirm: () => ui.confirm,
@@ -112,8 +113,8 @@ test('[변경6] 검증 실패 후에도 버튼 이름이 "수정 내용 제출"�
   env.js('newApp()');
   env.ctx.__data = fullData();
   env.js('Object.assign(S.data, __data); S.submitted = true;');
-  // 화면 검사는 통과하지만 서버 검증에서 걸리게: 교과목 개요 누락
-  env.js('S.data.overview = {};');
+  // 화면 검사는 모두 통과하지만 서버에서 걸리게: 그사이 신청기간이 끝남
+  env.server.sheet('설정').rows.find(r => r[0] === '신청마감')[1] = new Date(Date.now() - 60000);
   const btn = Object.assign(el(), { textContent: '수정 내용 제출' });
   env.ctx.event = { target: btn };
   env.js('submitApp()');
@@ -121,7 +122,7 @@ test('[변경6] 검증 실패 후에도 버튼 이름이 "수정 내용 제출"�
   await wait(100);
   assert.equal(btn.textContent, '수정 내용 제출');
   assert.equal(btn.disabled, false);
-  assert.match(env.els.errs.innerHTML, /교과목 개요/);
+  assert.match(env.els.errs.innerHTML, /신청기간이 아닙니다/);
 });
 
 test('[v1.0.2] 첫 화면에 대리신청 체크박스가 없고 로그인 계정이 보인다', async () => {
@@ -156,4 +157,27 @@ test('[v1.0.3] 시험 주차로 바꾸면 학습주제가 필수가 아니다', 
   env.js('for (let i = 0; i < 16; i++) S.data.weeks[i].topic = "주제";');
   env.js('S.data.weeks[6].type = "시험"; S.data.weeks[6].topic = ""; S.data.weeks[7].type = "영상";');
   assert.equal(env.js('stepErrors(4)').length, 0);
+});
+
+test('[화면 간소화] 기본정보: 과목을 고르기 전엔 검색 안내 한 줄, 고르면 요약 카드, 직접 입력일 때만 과목 칸', async () => {
+  const env = boot({ delayMs: 5 });
+  await wait(30);
+  env.js('newApp(); S.data.consent.required = true; S.step = 1; render();');
+  let out = env.els.app.innerHTML;
+  assert.doesNotMatch(out, /data-p="basic\.(courseCode|credits|majorType|grade|videoWeeks)"/, '자동·중복·선택 칸 없음');
+  assert.doesNotMatch(out, /개발기간/, '읽기 전용 개발기간 없음');
+  assert.doesNotMatch(out, /data-p="basic\.phone"/, '선택 동의 안 하면 휴대폰 칸 없음');
+  assert.ok(env.js('stepErrors(1)').some(e => /개설과목을 검색해 고르거나/.test(e)));
+  env.js('pickCourse({ courseCode: "EDU1001", section: "01", nameKo: "교육공학", nameEn: "Ed Tech", dept: "교육공학과", grade: "2", credits: "3", prof: "홍길동" })');
+  out = env.els.app.innerHTML;
+  assert.match(out, /class="picked"/);
+  assert.match(out, /EDU1001-01/);
+  assert.equal(env.js('S.data.basic.prof'), '홍길동', '성명은 과목 담당교수로 미리 채움');
+  env.js('Object.assign(S.data.basic, { position: "교수", org: "사범대학", classType: "Smart-F", creditPlan: "3학점(온1.5+오1.5)", devType: "신규", shootType: "연구실" })');
+  assert.equal(env.js('stepErrors(1).length'), 0);
+  env.js('changeCourse(); S.data.basic.courseManual = true; render();');
+  assert.match(env.els.app.innerHTML, /data-p="basic\.courseCode"/, '직접 입력하면 과목 칸이 나옴');
+  assert.ok(env.js('stepErrors(1)').some(e => /학수번호를 입력/.test(e)));
+  env.js('S.data.consent.optional = true; render();');
+  assert.match(env.els.app.innerHTML, /data-p="basic\.phone"/);
 });
