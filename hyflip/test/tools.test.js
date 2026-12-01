@@ -59,6 +59,17 @@ test('[도구] prepareTestCopy: 테스트 폴더·신청기간·발신계정·�
   assert.equal(e.state.triggers.length, 2);
 });
 
+test('[도구] 설정에 이미 적힌 문의처(담당자 이름 등)는 덮어쓰지 않고, 비어 있으면 채운다', () => {
+  const a = env();
+  a.sheet('설정').rows.find(r => r[0] === '담당자연락처')[1] = '에듀테크혁신팀 홍길동 02-2220-1406';
+  a.g.prepareTestCopy();
+  assert.equal(cfg(a)['담당자연락처'], '에듀테크혁신팀 홍길동 02-2220-1406');
+  const b = env({ name: 'HYFLIP_신청시스템_데이터시트_v1.0' });
+  b.sheet('설정').rows.find(r => r[0] === '담당자연락처')[1] = '';
+  b.g.prepareRealSheet();
+  assert.equal(cfg(b)['담당자연락처'], '에듀테크혁신팀 02-2220-1406');
+});
+
 test('[도구] 접수안내 문구: 서약서 별도 제출 문구가 있으면 바꾸고, 이미 바뀌었으면 그대로', () => {
   const a = env({ receipt: '{교수명} 교수님, 서명한 신청서와 개인정보서약서 1부를 제출하세요.' });
   a.g.prepareTestCopy();

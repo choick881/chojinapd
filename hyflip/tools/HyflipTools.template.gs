@@ -65,6 +65,8 @@ function ht_requireReal_() {
 function ht_log_(lines, msg) { lines.push(msg); Logger.log(msg); }
 
 /** 설정 탭: 항목이 있으면 값을 바꾸고, 없으면 맨 아래에 추가 */
+/** 사람이 이미 적어 둔 값을 존중할 항목: 비어 있을 때만 채움 */
+const HT_KEEP_IF_SET = ['담당자연락처'];
 function ht_setConfig_(key, value, asText) {
   const sh = sh_(SHEET.CONFIG);
   const last = sh.getLastRow();
@@ -75,6 +77,7 @@ function ht_setConfig_(key, value, asText) {
   }
   if (!row) { row = last + 1; sh.getRange(row, 1).setValue(key); }
   const cell = sh.getRange(row, 2);
+  if (HT_KEEP_IF_SET.indexOf(key) > -1 && String(cell.getValue() || '').trim()) return;
   if (asText) { cell.setNumberFormat('@'); cell.setValue(String(value)); }
   else cell.setValue(value);
 }
