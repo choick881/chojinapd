@@ -7,7 +7,7 @@ const path = require('path');
 const vm = require('vm');
 
 const SRC = path.join(__dirname, '..', 'src');
-const LOAD_ORDER = ['Rules.js', 'Db.js', 'Booking.js', 'Mail.js', 'Admin.js', 'Jobs.js', 'Setup.js', 'Code.js'];
+const LOAD_ORDER = ['Rules.js', 'Db.js', 'Booking.js', 'Mail.js', 'Admin.js', 'Jobs.js', 'Setup.js', 'Code.js', 'StudioTools.js'];
 
 function kstParts(d) {
   const f = new Intl.DateTimeFormat('en-CA', {
@@ -71,6 +71,8 @@ class Sheet {
 class Spreadsheet {
   constructor(name, id) { this.name = name; this.id = id; this.sheets = [new Sheet('시트1')]; }
   getId() { return this.id; }
+  getName() { return this.name; }
+  rename(n) { this.name = n; }
   getUrl() { return 'https://docs.google.com/spreadsheets/d/' + this.id; }
   getSheetByName(n) { return this.sheets.find((s) => s.name === n) || null; }
   insertSheet(n) { const s = new Sheet(n); this.sheets.push(s); return s; }
@@ -99,6 +101,7 @@ class CalEvent {
 class Calendar {
   constructor(id, name) { this.id = id; this.name = name; this.events = []; }
   getId() { return this.id; }
+  getName() { return this.name; }
   createEvent(t, s, e, o) { const ev = new CalEvent(this, t, s, e, o); this.events.push(ev); return ev; }
   createAllDayEvent(t, d) { const ev = new CalEvent(this, t, d, new Date(d.getTime() + 86400000), {}, true); this.events.push(ev); return ev; }
   getEvents(from, to) { return this.events.filter((e) => e.start < to && from < e.end); }
@@ -119,7 +122,7 @@ function createGasEnv(opts) {
     now: opts.now ? new Date(opts.now) : new Date(),
     user: opts.owner || 'hyflip@school.ac.kr',
     owner: opts.owner || 'hyflip@school.ac.kr',
-    props: {}, spreadsheets: {}, calendars: {}, outbox: [], triggers: [], uuid: 0,
+    props: {}, spreadsheets: {}, calendars: {}, outbox: [], triggers: [], uuid: 0, logs: [],
     webUrl: opts.webUrl === undefined ? 'https://script.google.com/a/macros/school.ac.kr/s/DEPLOY/exec' : opts.webUrl,
   };
 
@@ -141,7 +144,11 @@ function createGasEnv(opts) {
       createCalendar(name) { const id = 'cal' + Object.keys(state.calendars).length + '@group.calendar.google.com'; return (state.calendars[id] = new Calendar(id, name)); },
       getCalendarById(id) { return state.calendars[id] || null; },
     },
-    MailApp: { sendEmail(to, subject, body, o) { state.outbox.push({ to, subject, body, opts: o }); } },
+    MailApp: {
+      sendEmail(to, subject, body, o) { state.outbox.push({ to, subject, body, opts: o }); },
+      getRemainingDailyQuota: () => 1500 - state.outbox.length,
+    },
+    Logger: { log: (m) => { state.logs.push(String(m)); } },
     Session: {
       getActiveUser: () => ({ getEmail: () => state.user }),
       getEffectiveUser: () => ({ getEmail: () => state.owner }),
@@ -151,6 +158,7 @@ function createGasEnv(opts) {
       getScriptProperties: () => ({
         getProperty: (k) => (k in state.props ? state.props[k] : null),
         setProperty: (k, v) => { state.props[k] = String(v); },
+        deleteProperty: (k) => { delete state.props[k]; },
       }),
     },
     CacheService: { getScriptCache: () => ({ get: () => null, put() {} }) },

@@ -1,6 +1,6 @@
 # PLAN — HY FLIP 셀프스튜디오 예약 (모듈 B)
 
-**Last Updated:** 2026-11-25 · **Status:** Phase 1–5.6 완료, Phase 6(부서 계정 배포)은 담당자 진행
+**Last Updated:** 2026-12-01 · **Status:** Phase 1–5.6·7 완료, Phase 6(부서 계정 배포)은 담당자 진행
 
 **CRITICAL INSTRUCTIONS**: 각 Phase 완료 후 ① 체크박스 갱신 ② 품질 게이트 명령 실행 ③ 모두 통과 시에만 다음 Phase로.
 
@@ -42,10 +42,19 @@
 - [x] 학교 계정 누구나(교수·강사·직원·조교·미신청 교수) 명시, 이용자 구분 필수, 조교 대리 예약(선정 교수 우선권·교수 참조·교수 체크인), 이용자구분통계 탭
 - [x] 게이트: `npm test` 44개 통과, `npm run shots` 통과(대리 예약 캡처 추가)
 
+## Phase 7 — 신청 모듈(A)과 같은 산출물 세트 (12/1)
+- [x] 실제 구글 환경 자동 점검 도구 `src/StudioTools.js`: prepareTestCopy · runSelfTest(30항목) · cleanupSelfTest · prepareRealSheet, 테스트/실제 안전장치
+- [x] 배포 자동화: `scripts/deploy.sh`(test/prod) · `setup:google` 마법사 · `.env.example` · GitHub Actions(studio-test 자동, studio-deploy 수동)
+- [x] 배포 자료: `npm run dist -- <주소>` → 주소 점검 · 예약 QR · 안내문 5종
+- [x] 운영 시나리오 e2e 29항목(`npm run e2e:scenarios`) + 결과 문서
+- [x] 문서: 자동점검_실행 · 배포자동화 · 테스트사본_만들기 · 설정값_2027-1 · 시트_직접입력_가이드 · 변경내역_v1.1.0 · 12/4 점검표 · 검토의견 10항목 확인표
+- [x] 게이트: `npm run check`, `npm test` 53개, `npm run shots`, `npm run e2e:scenarios` 29/29 통과
+
 ## Phase 6 — 부서 계정 배포·시범 운영 (담당자)
 - [x] 부서 공동계정 `hyflip@hanyang.ac.kr` 확정(11/25, 신청 모듈과 동일 계정 — 실제 계정·Gmail·드라이브·Apps Script·2단계 인증 확인)
-- [ ] `docs/배포가이드.md` 1~5단계
-- [ ] 6단계 시범 운영 점검표
+- [ ] 테스트 프로젝트 자동 점검: `docs/자동점검_실행.md` A1~A5 (12/4)
+- [ ] `docs/1204-checklist.html` 점검표
+- [ ] 실제 프로젝트: `docs/자동점검_실행.md` B1~B3 → 예약 주소 → `npm run dist` 배포 자료
 
 ## 위험
 

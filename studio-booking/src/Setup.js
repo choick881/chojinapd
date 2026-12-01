@@ -41,7 +41,7 @@ function setup() {
   if (id) {
     ss = SpreadsheetApp.openById(id);
   } else {
-    ss = SpreadsheetApp.create('HY FLIP 셀프스튜디오 예약 관리');
+    ss = SpreadsheetApp.create('HY FLIP 셀프스튜디오 예약 관리' + (isTestProject_() ? '_테스트' : ''));
     props.setProperty('SPREADSHEET_ID', ss.getId());
   }
   ss.setSpreadsheetTimeZone(TZ);
@@ -70,6 +70,14 @@ function setup() {
   console.log('관리 시트: ' + ss.getUrl());
   console.log('웹앱 주소: ' + (url || '(아직 배포 전 — 배포 후 다시 확인)'));
   return ss.getUrl();
+}
+
+/**
+ * 테스트용 프로젝트인지: StudioTools의 prepareTestCopy가 스크립트 속성 MODE=test를 남깁니다.
+ * 테스트 프로젝트는 시트 이름에 '_테스트', 캘린더 이름에 '[테스트]'가 붙어 실제 것과 섞이지 않습니다.
+ */
+function isTestProject_() {
+  return PropertiesService.getScriptProperties().getProperty('MODE') === 'test';
 }
 
 function ensureSheet(ss, name, headers) {
@@ -111,7 +119,7 @@ function ensureStudioCalendars() {
     var patch = {};
     var calId = String(r['캘린더ID'] || '');
     if (!calId || !CalendarApp.getCalendarById(calId)) {
-      var cal = CalendarApp.createCalendar('HY FLIP 셀프스튜디오 ' + r['코드'] + ' ' + r['위치'], {
+      var cal = CalendarApp.createCalendar((isTestProject_() ? '[테스트] ' : '') + 'HY FLIP 셀프스튜디오 ' + r['코드'] + ' ' + r['위치'], {
         timeZone: TZ, summary: r['소속'] + ' / 장비: ' + r['주요장비'] + ' / 내선 ' + r['내선'],
       });
       patch['캘린더ID'] = cal.getId();

@@ -55,9 +55,10 @@ function stub() {
   </script>`;
 }
 
-function start(port, nowIso) {
+/** opts.seed === false 이면 빈 시트(setup만)로 시작 — 시나리오 테스트용 */
+function start(port, nowIso, opts) {
   const env = createGasEnv({ owner: OWNER, now: nowIso || process.env.PREVIEW_NOW || '2026-11-30T10:00:00+09:00', webUrl: '' });
-  seed(env);
+  if (opts && opts.seed === false) { env.call('setup'); env.setConfig('담당자 알림 메일', 'staff@hanyang.ac.kr'); env.state.outbox = []; } else seed(env);
   let user = 'kim.prof@hanyang.ac.kr';
 
   const server = http.createServer((req, res) => {

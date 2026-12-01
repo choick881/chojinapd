@@ -1,20 +1,28 @@
 {
   "name": "hyflip-studio-booking",
-  "version": "0.1.0",
+  "version": "1.1.0",
   "private": true,
   "description": "HY FLIP 셀프스튜디오 예약 웹앱 (Google Apps Script)",
   "scripts": {
-    "test": "node --test test/rules.test.js test/flow.test.js",
+    "test": "node --test test/*.test.js",
+    "check": "node scripts/check-syntax.js",
+    "dist": "node scripts/make-distribution.js",
     "preview": "node preview/server.js",
     "shots": "node preview/shots.js",
+    "e2e:scenarios": "node preview/scenarios-e2e.js",
     "login": "clasp login",
     "create": "node tools/create.js",
     "push": "clasp push",
-    "deploy": "clasp deploy --description \"HY FLIP 셀프스튜디오 예약\"",
+    "deploy:test": "bash scripts/deploy.sh test",
+    "deploy:prod": "bash scripts/deploy.sh prod",
+    "setup:google": "node scripts/setup-google.js",
     "deployments": "clasp deployments",
     "open": "clasp open"
   },
   "devDependencies": {
-    "@google/clasp": "2.4.2"
+    "@google/clasp": "2.4.2",
+    "jsqr": "1.4.0",
+    "pngjs": "5.0.0",
+    "qrcode": "1.5.4"
   }
 }
