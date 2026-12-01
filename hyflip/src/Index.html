@@ -359,7 +359,7 @@ function weekType(w, i) { return (w && WEEK_TYPES.indexOf(w.type) > -1) ? w.type
 function videoCount(d) { return (d.weeks || []).filter((w, i) => weekType(w, i) === '영상').length; }
 function needsTopic(w, i) { const t = weekType(w, i); return t === '영상' || t === '오프라인'; }
 let INIT = null;
-const S = { view: 'home', step: 0, id: null, data: null, editable: true, submitted: false, busy: false, errors: [], invalidStep: -1, flash: null, savedAt: '' };
+const S = { view: 'home', step: 0, id: null, data: null, editable: true, submitted: false, busy: false, errors: [], invalidStep: -1, posOther: false, flash: null, savedAt: '' };
 
 /* ---------- 아이콘 (코드로 그린 선 아이콘) ---------- */
 const ICON = {
@@ -515,7 +515,7 @@ function homeView() {
     <div class="contact">문의: ${esc(INIT.contact)}</div>
   </section>`;
 }
-function newApp() { Object.assign(S, { view: 'form', step: 0, id: null, data: blankData(), editable: true, submitted: false, errors: [], invalidStep: -1, savedAt: '' }); render(); window.scrollTo(0, 0); }
+function newApp() { Object.assign(S, { view: 'form', step: 0, id: null, data: blankData(), editable: true, submitted: false, errors: [], invalidStep: -1, posOther: false, savedAt: '' }); render(); window.scrollTo(0, 0); }
 function openApp(id) {
   document.getElementById('app').innerHTML = '<div class="loading"><div class="spin"></div>신청서를 불러오는 중…</div>';
   call('loadApp', id).then(r => {
@@ -523,7 +523,7 @@ function openApp(id) {
     const d = Object.assign(base, r.data || {});
     delete d.proxy; delete d.profEmail;   // v1.0 대리신청 흔적 제거 (v1.0.2부터 본인 신청만)
     (d.weeks || []).forEach((w, i) => { if (w) w.type = weekType(w, i); });   // 유형 없는 예전 저장본: 8·16주차 시험, 나머지 영상
-    Object.assign(S, { view: 'form', step: r.submitted ? 0 : Math.min(r.step || 0, 5), id: r.id, data: d, editable: r.editable, submitted: r.submitted, errors: [], invalidStep: -1, savedAt: '' });
+    Object.assign(S, { view: 'form', step: r.submitted ? 0 : Math.min(r.step || 0, 5), id: r.id, data: d, editable: r.editable, submitted: r.submitted, errors: [], invalidStep: -1, posOther: false, savedAt: '' });
     render(); window.scrollTo(0, 0);
   }).catch(e => { toast(e.message || e); S.view = 'home'; render(); });
 }
@@ -574,7 +574,8 @@ function step1() {
          <div class="hint" style="margin-top:-8px">직접 입력한 과목은 담당자가 확인합니다.</div>` : ''}`;
   return `<h3 class="sub">교과목</h3>${course}
   <h3 class="sub">개발 책임자</h3>
-  <div class="grid3">${field('성명', inp('basic.prof'), true)}${field('직위', inp('basic.position', { ph: '교수, 부교수 등' }), true)}${field('소속', inp('basic.org', { ph: '단과대학·학과' }), true)}</div>
+  <div class="grid3">${field('성명', inp('basic.prof'), true)}${field('직위', positionField(b), true)}${field('소속', inp('basic.org', { ph: '단과대학·학과' }), true,
+      picked && b.org && b.org === b.dept ? '과목 개설학과로 채웠습니다. 다르면 고쳐 주세요.' : '')}</div>
   ${S.data.consent.optional ? field('휴대폰(선택)', inp('basic.phone', { ph: '010-0000-0000' })) : ''}
   <h3 class="sub">개발 조건</h3>
   <div class="grid">
@@ -584,7 +585,25 @@ function step1() {
     ${field('촬영방식', sel('basic.shootType', ['셀프스튜디오', '연구실', '기타']), true)}
   </div>`;
 }
-function changeCourse() { COURSE_KEYS.forEach(k => { S.data.basic[k] = ''; }); S.data.basic.courseManual = false; render(); }
+function changeCourse() { COURSE_KEYS.forEach(k => { S.data.basic[k] = ''; }); S.data.basic.courseManual = false; liveErrors(); render(); }
+
+/* 직위: 목록에서 고르고, 목록에 없으면 "기타"를 골라 직접 적습니다.
+   저장 값은 basic.position 글자 하나(서버·시트·PDF는 그대로). 목록에 없는 예전 값은 "기타"로 보여 줍니다. */
+const POSITIONS = ['교수', '부교수', '조교수', '강의교수', '겸임교수', '초빙교수'];
+const POS_OTHER = '기타(직접 입력)';
+function positionField(b) {
+  const v = String(b.position || '').trim();
+  const other = S.posOther || (!!v && POSITIONS.indexOf(v) < 0);
+  const cur = other ? POS_OTHER : v;
+  return `<select id="posSel" aria-label="직위" onchange="pickPosition(this.value)" ${dis()}><option value="">선택</option>${POSITIONS.concat(POS_OTHER).map(o => `<option ${o === cur ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
+    + (other ? `<div style="margin-top:8px">${inp('basic.position', { ph: '직위를 적어 주세요', aria: '직위 직접 입력' })}</div>` : '');
+}
+function pickPosition(v) {
+  if (v === POS_OTHER) { S.posOther = true; S.data.basic.position = ''; }
+  else { S.posOther = false; S.data.basic.position = v; }
+  liveErrors(); render();
+  if (S.posOther && document.querySelector) { const t = document.querySelector('[data-p="basic.position"]'); if (t && t.focus) t.focus(); }
+}
 
 function step2() {
   return `${field('1. 교육목적 및 필요성', area('overview.purpose', '교과목의 교육 목적 및 필요성을 기술해 주세요.', true), true)}
@@ -698,6 +717,7 @@ function bind() {
       const box = el.closest('.check'); if (box) box.classList.remove('invalid-box');
       if (el.tagName === 'TEXTAREA' && el.nextElementSibling && el.nextElementSibling.classList.contains('count')) el.nextElementSibling.textContent = el.value.length.toLocaleString() + '자';
       if (el.dataset.p.indexOf('.pct') > -1) updateSum();
+      liveErrors();
       if (el.dataset.p === 'basic.classType' || el.dataset.p === 'basic.courseManual' || /^weeks\.\d+\.type$/.test(el.dataset.p)) render();
     });
   });
@@ -731,8 +751,9 @@ function pickCourse(c) {
   Object.assign(S.data.basic, { courseCode: c.courseCode, section: c.section, nameKo: c.nameKo, nameEn: c.nameEn, dept: c.dept, grade: c.grade, credits: c.credits, courseManual: false });
   const flash = [];
   if (!S.data.basic.prof) { S.data.basic.prof = c.prof; flash.push('basic.prof'); }
+  if (!S.data.basic.org && c.dept) { S.data.basic.org = c.dept; flash.push('basic.org'); }   // 소속은 개설학과로 미리 채우고 고칠 수 있게
   S.flash = flash;
-  render(); toast('과목 정보를 채웠습니다.');
+  liveErrors(); render(); toast('과목 정보를 채웠습니다.');
 }
 
 /* ---------- 단계 점검 ---------- */
@@ -777,13 +798,23 @@ function reqPaths(step) {
 function markInvalid() {
   if (S.invalidStep !== S.step || !document.querySelector) return;
   reqPaths(S.step).forEach(p => {
-    const el = document.querySelector(`[data-p="${p}"]`);
+    const el = document.querySelector(`[data-p="${p}"]`) || (p === 'basic.position' ? document.getElementById('posSel') : null);
     if (!el) return;
     const v = get(S.data, p);
     const bad = el.type === 'checkbox' ? !v : !String(v == null ? '' : v).trim();
     if (!bad) return;
     if (el.type === 'checkbox') el.closest('.check').classList.add('invalid-box'); else el.classList.add('invalid');
   });
+}
+/** 안내 상자를 띄운 뒤에는 입력할 때마다 다시 점검해, 채운 항목은 바로 지우고 다 채우면 상자도 없앱니다. */
+function liveErrors() {
+  if (S.invalidStep !== S.step || !S.errors.length) return;
+  S.errors = stepErrors(S.step);
+  const top = document.getElementById && document.getElementById('errTop');
+  if (!top) return;
+  if (!S.errors.length) { if (top.remove) top.remove(); else top.style.display = 'none'; return; }
+  const ul = top.querySelector && top.querySelector('ul');
+  if (ul) ul.innerHTML = S.errors.map(x => `<li>${esc(x)}</li>`).join('');
 }
 function showErrors(step, e) {
   S.step = step; S.errors = e; S.invalidStep = step;

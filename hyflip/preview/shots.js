@@ -81,14 +81,22 @@ const OTHER = 'prof.lee@hanyang.ac.kr';
   // 다음을 누르면 비어 있는 필수 항목 안내
   await next(p);
   if (!/직위/.test(await errText(p))) problems.push('기본정보 필수 항목 안내 누락: ' + await errText(p));
+  // 소속은 개설학과로 미리 채워짐
+  const org0 = await p.inputValue('[data-p="basic.org"]');
+  if (!org0) problems.push('소속이 개설학과로 미리 채워지지 않음');
+  // 직위는 목록에서 선택 → 안내 상자에서 직위 줄이 바로 사라짐
+  if (await p.$('[data-p="basic.position"]')) problems.push('직위가 선택 목록이 아님(글자 칸이 보임)');
+  await p.selectOption('#posSel', '부교수');
+  await p.waitForTimeout(100);
+  if (/직위/.test(await errText(p))) problems.push('직위를 골랐는데 안내 상자에 직위 줄이 남음');
   await fill(p, 'basic.prof', '김교수');
-  await fill(p, 'basic.position', '부교수');
   await fill(p, 'basic.org', '사범대학 교육공학과');
   await pick(p, 'basic.classType', 'Smart-F');
   await pick(p, 'basic.creditPlan', '3학점(온1.5+오1.5)');
   await pick(p, 'basic.devType', '신규');
   await pick(p, 'basic.shootType', '셀프스튜디오');
-  const stale = await p.$$eval('.invalid, .invalid-box', (e) => e.map((x) => x.dataset.p || x.className));
+  if (await p.$('#errTop')) problems.push('필수 항목을 다 채웠는데 안내 상자가 남음');
+  const stale = await p.$$eval('.invalid, .invalid-box', (e) => e.map((x) => x.dataset.p || x.id || x.className));
   if (stale.length) problems.push('값을 넣은 뒤에도 빨간 표시가 남음: ' + stale.join(','));
   await noHScroll(p, '모바일 기본정보');
   await shot(p, '04-mobile-basic');

@@ -181,3 +181,51 @@ test('[화면 간소화] 기본정보: 과목을 고르기 전엔 검색 안내 
   env.js('S.data.consent.optional = true; render();');
   assert.match(env.els.app.innerHTML, /data-p="basic\.phone"/);
 });
+
+test('[기본정보 후속] 직위는 목록에서 고르고(기타는 직접 입력), 소속은 개설학과로 미리 채움', async () => {
+  const env = boot({ delayMs: 5 });
+  await wait(30);
+  env.js('newApp(); S.data.consent.required = true; S.step = 1; render();');
+  let out = env.els.app.innerHTML;
+  assert.match(out, /<select id="posSel"/, '직위는 선택 목록');
+  assert.doesNotMatch(out, /data-p="basic\.position"/, '처음엔 직위 글자 칸 없음');
+  env.js('pickPosition("부교수")');
+  assert.equal(env.js('S.data.basic.position'), '부교수');
+  env.js('pickPosition("기타(직접 입력)")');
+  assert.equal(env.js('S.data.basic.position'), '');
+  assert.match(env.els.app.innerHTML, /data-p="basic\.position"/, '기타를 고르면 글자 칸');
+  // 목록에 없는 예전 값은 "기타" + 글자 칸으로
+  env.js('S.posOther = false; S.data.basic.position = "조교수(비전임)"; render();');
+  out = env.els.app.innerHTML;
+  assert.match(out, /<option selected>기타\(직접 입력\)<\/option>/);
+  assert.match(out, /data-p="basic\.position" value="조교수\(비전임\)"/);
+  // 소속: 비어 있으면 개설학과로, 이미 적었으면 그대로
+  env.js('pickCourse({ courseCode: "EDU1001", section: "01", nameKo: "교육공학", nameEn: "Ed Tech", dept: "교육공학과", grade: "2", credits: "3", prof: "홍길동" })');
+  assert.equal(env.js('S.data.basic.org'), '교육공학과');
+  assert.match(env.els.app.innerHTML, /과목 개설학과로 채웠습니다/);
+  env.js('changeCourse(); S.data.basic.org = "사범대학";');
+  env.js('pickCourse({ courseCode: "EDU1002", section: "01", nameKo: "교육학", nameEn: "Edu", dept: "교육학과", grade: "1", credits: "3", prof: "홍길동" })');
+  assert.equal(env.js('S.data.basic.org'), '사범대학', '이미 적은 소속은 덮어쓰지 않음');
+});
+
+test('[기본정보 후속] 안내 상자: 칸을 채우면 그 줄이 바로 지워지고, 다 채우면 상자도 사라짐', async () => {
+  const env = boot({ delayMs: 5 });
+  await wait(30);
+  env.js('newApp(); S.data.consent.required = true; S.step = 1; render();');
+  env.js('pickCourse({ courseCode: "EDU1001", section: "01", nameKo: "교육공학", nameEn: "Ed Tech", dept: "교육공학과", grade: "2", credits: "3", prof: "홍길동" })');
+  env.js('showErrors(1, stepErrors(1))');
+  const before = env.js('S.errors.length');
+  assert.ok(env.js('S.errors.some(e => /직위/.test(e))'));
+  env.js('pickPosition("교수")');
+  assert.equal(env.js('S.errors.length'), before - 1);
+  assert.ok(!env.js('S.errors.some(e => /직위/.test(e))'), '직위 줄이 바로 사라짐');
+  env.js('Object.assign(S.data.basic, { classType: "Smart-F", creditPlan: "3학점(온1.5+오1.5)", devType: "신규", shootType: "연구실" }); liveErrors();');
+  assert.equal(env.js('S.errors.length'), 0);
+  assert.equal(env.els.errTop.style.display, 'none', '모두 채우면 상자 숨김');
+});
+
+test('[기본정보 후속] 신청서 PDF에 전공구분 칸이 없다(더 이상 받지 않음)', () => {
+  const pdf = fs.readFileSync(path.join(__dirname, '..', 'src', 'Pdf.html'), 'utf8');
+  assert.doesNotMatch(pdf, /전공구분|majorType/);
+  assert.match(pdf, /이수학점/);
+});

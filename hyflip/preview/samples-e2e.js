@@ -88,7 +88,9 @@ function installClock(env) {
     await p.waitForTimeout(150);
     const picked = (await p.textContent('.picked')) || '';
     check(TAG[k], '과목 검색 → 요약 카드', picked.includes(b.courseCode) && picked.includes(b.nameKo), picked.replace(/\s+/g, ' ').trim().slice(0, 60));
-    for (const f of ['prof', 'position', 'org']) await fill(p, 'basic.' + f, b[f]);
+    check(TAG[k], '소속 → 개설학과로 미리 채움', (await p.inputValue('[data-p="basic.org"]')) === b.dept, await p.inputValue('[data-p="basic.org"]'));
+    await p.selectOption('#posSel', S(b.position));      // 직위는 목록에서 선택(다시 그려짐)
+    for (const f of ['prof', 'org']) await fill(p, 'basic.' + f, b[f]);
     if (d.consent.optional && b.phone) await fill(p, 'basic.phone', b.phone);
     await pick(p, 'basic.classType', b.classType);      // 다시 그려짐
     await pick(p, 'basic.creditPlan', b.creditPlan);
@@ -162,6 +164,7 @@ function installClock(env) {
     check(TAG[k], 'PDF: 16주 표와 주차 유형', okWk, okWk ? '16주 모두 일치' : wk.join(','));
     check(TAG[k], 'PDF: 마지막 쪽 개인정보 동의 내역', /개인정보 수집·이용 동의 내역/.test(text) && /필수 동의 ○/.test(text));
     check(TAG[k], 'PDF: 템플릿 태그 없음', !/<\?|\?>/.test(text));
+    check(TAG[k], 'PDF: 전공구분 칸 없음', !/전공구분/.test(text));
     await shot(pg, name);
     await pg.close();
   }

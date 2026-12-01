@@ -14,6 +14,12 @@
     },
     {
       "group": "A",
+      "name": "소속 → 개설학과로 미리 채움",
+      "ok": true,
+      "detail": "경영학과"
+    },
+    {
+      "group": "A",
       "name": "평가 비율 합계 100%",
       "ok": true,
       "detail": "합계 100%"
@@ -79,10 +85,22 @@
       "detail": ""
     },
     {
+      "group": "A",
+      "name": "PDF: 전공구분 칸 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "group": "C",
       "name": "과목 검색 → 요약 카드",
       "ok": true,
       "detail": "TEST0003-01 · 지속가능경영시스템 Sustainable Management System · 경영공학"
+    },
+    {
+      "group": "C",
+      "name": "소속 → 개설학과로 미리 채움",
+      "ok": true,
+      "detail": "경영공학"
     },
     {
       "group": "C",
@@ -151,10 +169,22 @@
       "detail": ""
     },
     {
+      "group": "C",
+      "name": "PDF: 전공구분 칸 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "group": "D",
       "name": "과목 검색 → 요약 카드",
       "ok": true,
       "detail": "TEST0004-01 · 고급표현학습 Advanced Representation Learning · 인공지능"
+    },
+    {
+      "group": "D",
+      "name": "소속 → 개설학과로 미리 채움",
+      "ok": true,
+      "detail": "인공지능학과"
     },
     {
       "group": "D",
@@ -223,10 +253,22 @@
       "detail": ""
     },
     {
+      "group": "D",
+      "name": "PDF: 전공구분 칸 없음",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "group": "B",
       "name": "과목 검색 → 요약 카드",
       "ok": true,
       "detail": "TEST0002-01 · 아동건강간호 CHILD HEALTH NURSING · 간호학과 · 2학점 · 권장 "
+    },
+    {
+      "group": "B",
+      "name": "소속 → 개설학과로 미리 채움",
+      "ok": true,
+      "detail": "간호학과"
     },
     {
       "group": "B",

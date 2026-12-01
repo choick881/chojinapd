@@ -38,7 +38,7 @@
   <table>
     <tr><th rowspan="4" style="width:16%">교과목 개발<br>책임자</th><th style="width:14%">소속</th><td><?= b.org ?></td><th style="width:14%">직위</th><td><?= b.position ?></td></tr>
     <tr><th>성명</th><td colspan="3"><?= b.prof ?> <span style="float:right">(서명)</span></td></tr>
-    <tr><th>전공구분</th><td><?= b.majorType || '' ?></td><th>이수학점</th><td><?= b.credits || '' ?></td></tr>
+    <tr><th>이수학점</th><td colspan="3"><?= b.credits || '' ?></td></tr>
     <tr><th>핸드폰(선택)</th><td><?= d.consent && d.consent.optional ? (b.phone || '') : '' ?></td><th>이메일(필수)</th><td><?= r.profEmail ?></td></tr>
   </table>
   <table>
@@ -79,7 +79,7 @@
     <tr><th>희망학기</th><td colspan="3"><?= b.semester ?></td></tr>
     <tr><th>개설학과</th><td><?= b.dept ?></td><th style="width:14%">권장학년</th><td><?= b.grade || '' ?></td></tr>
     <tr><th rowspan="2">담당교수 정보</th><th>성명</th><td colspan="3"><?= b.prof ?></td></tr>
-    <tr><th>이수학점</th><td><?= b.credits || '' ?></td><th>전공구분</th><td><?= b.majorType || '' ?></td></tr>
+    <tr><th>이수학점</th><td colspan="3"><?= b.credits || '' ?></td></tr>
     <tr><th colspan="2">과목개요(국문)</th><td colspan="3" class="pre"><?= o.summaryKo || '' ?></td></tr>
     <tr><th colspan="2">과목개요(영문)</th><td colspan="3" class="pre"><?= o.summaryEn || '' ?></td></tr>
     <tr><th colspan="2">학습목표</th><td colspan="3" class="pre"><?= o.goals || '' ?></td></tr>
