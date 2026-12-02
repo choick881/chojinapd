@@ -67,9 +67,24 @@ function setup() {
   installTriggers();
 
   var url = webAppUrl();
+  var editor = scriptEditorUrl_();
+  if (editor) setConfigValue_('스크립트 편집기', editor);
   console.log('관리 시트: ' + ss.getUrl());
+  console.log('스크립트 편집기: ' + (editor || '(확인 불가)') + '  ← 관리 시트 설정 탭에도 적어 두었습니다');
   console.log('웹앱 주소: ' + (url || '(아직 배포 전 — 배포 후 다시 확인)'));
   return ss.getUrl();
+}
+
+/** 이 Apps Script 프로젝트의 편집기 주소 (독립 스크립트라 시트 메뉴에서는 열 수 없음) */
+function scriptEditorUrl_() {
+  try { return 'https://script.google.com/home/projects/' + ScriptApp.getScriptId() + '/edit'; } catch (e) { return ''; }
+}
+
+/** 설정 탭 한 항목의 값 칸만 바꿈(없으면 행 추가) */
+function setConfigValue_(key, value) {
+  var r = Db.rows(SHEETS.CONFIG).filter(function (x) { return String(x['항목']).trim() === key; })[0];
+  if (r) { if (String(r['값']) !== value) Db.update(SHEETS.CONFIG, r._row, { '값': value }); }
+  else Db.append(SHEETS.CONFIG, { '항목': key, '값': value, '설명': '' });
 }
 
 /**

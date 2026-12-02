@@ -130,6 +130,7 @@ function prepareTestCopy() {
   Db.clearCache();
   var me = st_me_();
   st_log_(lines, '· 테스트 관리 시트: ' + url);
+  st_log_(lines, '· 스크립트 편집기: ' + scriptEditorUrl_() + ' (관리 시트 설정 탭에도 기록)');
   st_log_(lines, '· 스튜디오 캘린더: ' + loadStudios(true).length + '개 ([테스트] 이름으로 생성, 실제 캘린더와 따로 있음)');
   if (!st_getConfig_('담당자 알림 메일') && me) {
     st_setConfig_('담당자 알림 메일', me);
@@ -418,6 +419,7 @@ function prepareRealSheet() {
   var me = st_me_();
   var today = nowKst().date;
   st_log_(lines, '· 관리 시트: ' + url);
+  st_log_(lines, '· 스크립트 편집기: ' + scriptEditorUrl_() + ' (관리 시트 설정 탭에도 기록 — 시트의 확장 프로그램 > Apps Script는 쓰지 마세요)');
   st_log_(lines, me === ST_ACCOUNT ? '· 실행 계정 ' + me + ' ✅' : '⚠️ 실행 계정이 ' + (me || '(확인 불가)') + '입니다. 부서 공동계정 ' + ST_ACCOUNT + '으로 설치해야 메일·캘린더가 부서 계정 소유가 됩니다.');
   if (!st_getConfig_('담당자 알림 메일') && me) { st_setConfig_('담당자 알림 메일', me); st_log_(lines, '· 설정 > 담당자 알림 메일 = ' + me); }
   else st_log_(lines, '· 담당자 알림 메일: ' + cfg.staffEmail);

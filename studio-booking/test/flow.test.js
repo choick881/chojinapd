@@ -47,6 +47,10 @@ test('setup: 시트 탭·스튜디오 10곳·캘린더·관리자·트리거', (
   assert.equal(Object.keys(env.state.calendars).length, 10);
   assert.equal(env.sheetRows('스튜디오').length, 10);
   assert.equal(env.state.triggers.length, 4);
+  // 설정 탭에 스크립트 편집기 바로가기(시트 메뉴로는 열 수 없는 독립 스크립트), 다시 실행해도 1행
+  const editor = env.sheetRows('설정').filter((r) => r['항목'] === '스크립트 편집기');
+  assert.equal(editor.length, 1);
+  assert.equal(editor[0]['값'], 'https://script.google.com/home/projects/SCRIPT-ID-TEST/edit');
 });
 
 test('도메인 밖 계정·비로그인은 차단', () => {

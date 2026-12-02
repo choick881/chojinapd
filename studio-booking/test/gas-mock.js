@@ -168,6 +168,7 @@ function createGasEnv(opts) {
     },
     ScriptApp: {
       getService: () => ({ getUrl: () => state.webUrl }),
+      getScriptId: () => 'SCRIPT-ID-TEST',
       getProjectTriggers: () => state.triggers.slice(),
       deleteTrigger: (t) => { state.triggers = state.triggers.filter((x) => x !== t); },
       newTrigger(fn) {
