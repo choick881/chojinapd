@@ -171,6 +171,11 @@
   .kv th { background:#F6F8FA; width:28%; font-weight:600; color:#3A4252; }
   .check { display:flex; gap:14px; align-items:flex-start; margin:10px 0; padding:16px 18px; border:1px solid var(--line2); border-radius:var(--r); cursor:pointer; font-size:16px; background:#fff; }
   .check:has(input:checked) { border-color:var(--navy); background:var(--tint); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:2px 0 10px; }
+  .chip { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border:1px solid var(--line2); border-radius:999px; background:#fff; font-size:15px; cursor:pointer; min-height:40px; }
+  .chip input { width:18px; height:18px; margin:0; accent-color:var(--navy); }
+  .chip.on { border-color:var(--navy); background:#eef2f8; font-weight:600; }
+  .lb .opt { font-weight:400; color:var(--muted, #6b7280); font-size:13px; }
   .check input { width:22px; height:22px; margin:3px 0 0; accent-color:var(--navy); flex:none; cursor:pointer; }
   .check.invalid-box { border-color:var(--err); background:var(--err-bg); }
   .account { display:flex; gap:14px; align-items:center; padding:16px 18px; border-radius:var(--r); background:var(--tint); }
@@ -583,7 +588,24 @@ function step1() {
     ${field('학점 구성', sel('basic.creditPlan', CREDIT_PLANS), true)}
     ${field('개발구분', sel('basic.devType', ['신규', '수정·보완', '재개발']), true)}
     ${field('촬영방식', sel('basic.shootType', ['셀프스튜디오', '연구실', '기타']), true)}
-  </div>`;
+  </div>
+  ${b.shootType === '셀프스튜디오' ? shootWishField(b) : ''}`;
+}
+/* 희망 촬영 시기(선택): 셀프스튜디오를 고르면 개발기간을 상순·중순·하순으로 나눈 칸과 요일·시간 메모 한 줄.
+   선정되면 예약 모듈 '선정교수' 비고로 넘어가 담당자가 일정을 미리 조율할 때 씁니다. */
+function shootWishField(b) {
+  const picked = b.shootPeriods || [];
+  const chips = (INIT.shootSlots || []).map(x => `<label class="chip${picked.indexOf(x) > -1 ? ' on' : ''}"><input type="checkbox" ${picked.indexOf(x) > -1 ? 'checked' : ''} ${dis()} onchange="toggleShootPeriod(this, ${esc(JSON.stringify(x))})"> ${esc(x)}</label>`).join('');
+  return `<div class="field wish"><label class="lb">희망 촬영 시기 <span class="opt">(선택)</span></label>
+    ${chips ? `<div class="chips" role="group" aria-label="희망 촬영 시기">${chips}</div>` : ''}
+    ${inp('basic.shootNote', { ph: '희망 요일·시간 (예: 화·목 오전)', aria: '희망 요일·시간' })}
+    <div class="hint">선정되면 셀프스튜디오를 8주 앞까지 우선 예약할 수 있습니다. 적어 주시면 일정 조율에 참고합니다.</div></div>`;
+}
+function toggleShootPeriod(el, v) {
+  const b = S.data.basic, list = (b.shootPeriods || []).filter(x => x !== v);
+  if (el.checked) list.push(v);
+  b.shootPeriods = (INIT.shootSlots || []).filter(x => list.indexOf(x) > -1);   // 달력 순서 유지
+  const box = el.closest && el.closest('.chip'); if (box) box.classList.toggle('on', el.checked);
 }
 function changeCourse() { COURSE_KEYS.forEach(k => { S.data.basic[k] = ''; }); S.data.basic.courseManual = false; liveErrors(); render(); }
 
@@ -686,7 +708,7 @@ function step5() {
     <tr><th>책임자</th><td>${esc(b.prof)} · ${esc(b.org)} · ${esc(b.position)}</td></tr>
     <tr><th>수업유형·학점</th><td>${esc(b.classType)} · ${esc(b.creditPlan)}</td></tr>
     <tr><th>개발구분·영상 주차</th><td>${esc(b.devType)} · ${videoCount(S.data)}주</td></tr>
-    <tr><th>촬영방식</th><td>${esc(b.shootType)}</td></tr>
+    <tr><th>촬영방식</th><td>${esc(b.shootType)}${b.shootType === '셀프스튜디오' && ((b.shootPeriods || []).length || b.shootNote) ? ' · 희망 ' + esc([(b.shootPeriods || []).join(', '), b.shootNote].filter(Boolean).join(' / ')) : ''}</td></tr>
     <tr><th>평가 비율 합계</th><td>${sum}%</td></tr>
     <tr><th>주차별 학습주제</th><td>${filled} / ${need.length} 주차 입력</td></tr>
     <tr><th>신청 계정</th><td>${esc(INIT.email)}</td></tr>
@@ -718,7 +740,7 @@ function bind() {
       if (el.tagName === 'TEXTAREA' && el.nextElementSibling && el.nextElementSibling.classList.contains('count')) el.nextElementSibling.textContent = el.value.length.toLocaleString() + '자';
       if (el.dataset.p.indexOf('.pct') > -1) updateSum();
       liveErrors();
-      if (el.dataset.p === 'basic.classType' || el.dataset.p === 'basic.courseManual' || /^weeks\.\d+\.type$/.test(el.dataset.p)) render();
+      if (el.dataset.p === 'basic.classType' || el.dataset.p === 'basic.shootType' || el.dataset.p === 'basic.courseManual' || /^weeks\.\d+\.type$/.test(el.dataset.p)) render();
     });
   });
   const q = document.getElementById('q');

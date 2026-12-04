@@ -57,6 +57,10 @@
   <table>
     <tr><th style="width:16%">수업유형</th><td><?= b.classType ?> · <?= b.creditPlan ?></td><th style="width:14%">개발구분</th><td><?= b.devType ?></td></tr>
     <tr><th>학수번호</th><td><?= b.courseCode ?><?= b.section ? ' (' + b.section + '분반)' : '' ?></td><th>영상 개발 주차</th><td><?= b.videoWeeks ?>주 · <?= b.shootType ?></td></tr>
+    <? var wishP = (b.shootPeriods || []).join(', '), wishN = String(b.shootNote || '').trim(); ?>
+    <? if (b.shootType === '셀프스튜디오' && (wishP || wishN)) { ?>
+    <tr><th>희망 촬영 시기</th><td colspan="3"><?= wishP && wishN ? wishP + ' / ' + wishN : (wishP || wishN) ?></td></tr>
+    <? } ?>
   </table>
   <p class="small">* 위 내용에 동의할 경우 서명 날인 후, RC 행정팀을 경유하여 그룹웨어 공문으로 에듀테크혁신팀에 제출한다. (온라인 신청 동의 일시: <?= d.consent ? d.consent.at : '' ?>)</p>
   <div class="sign">20&nbsp;&nbsp;&nbsp;&nbsp;.&nbsp;&nbsp;&nbsp;&nbsp;.&nbsp;&nbsp;&nbsp;&nbsp;.<br><br>신청자 : <?= b.prof ?> (서명)</div>

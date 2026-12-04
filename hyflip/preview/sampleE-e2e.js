@@ -69,7 +69,13 @@ const check = (name, ok, detail) => results.push({ name, ok: !!ok, detail: detai
   await pick(p, 'basic.classType', b.classType);
   await pick(p, 'basic.creditPlan', b.creditPlan);
   await pick(p, 'basic.devType', b.devType);
-  await pick(p, 'basic.shootType', b.shootType);
+  const chipsBefore = await p.$('.chips');
+  await pick(p, 'basic.shootType', b.shootType);           // 셀프스튜디오 → 희망 촬영 시기 칸이 나타남(다시 그려짐)
+  await p.waitForSelector('.chips');
+  const slots = await p.$$eval('.chip', (e) => e.map((x) => x.textContent.trim()));
+  check('희망 촬영 시기 칸: 셀프스튜디오를 고를 때만 나타남(개발기간 열흘 단위)', !chipsBefore && b.shootPeriods.every((x) => slots.includes(x)), slots.join(' · '));
+  for (const x of b.shootPeriods) await p.locator('.chip', { hasText: new RegExp('^\\s*' + x + '\\s*$') }).locator('input').click();   // '2월 중순' ≠ '12월 중순'
+  await fill(p, 'basic.shootNote', b.shootNote);
   await shot(p, 'E-1-basic');
   await next(p);
   check('기본정보 통과', /교과목 개요/.test(await step(p)), (await step(p)) + ' ' + (await errText(p)));
@@ -125,7 +131,8 @@ const check = (name, ok, detail) => results.push({ name, ok: !!ok, detail: detai
   const got = row ? JSON.parse(row['데이터(JSON)']) : null, diff = [];
   const eq = (label, a, c) => { if (S(a) !== S(c)) diff.push(label + ': "' + S(a).slice(0, 20) + '" ≠ "' + S(c).slice(0, 20) + '"'); };
   if (got) {
-    ['courseCode', 'section', 'nameKo', 'nameEn', 'dept', 'grade', 'credits', 'prof', 'org', 'position', 'phone', 'classType', 'creditPlan', 'devType', 'shootType'].forEach((f) => eq('basic.' + f, got.basic[f], b[f]));
+    ['courseCode', 'section', 'nameKo', 'nameEn', 'dept', 'grade', 'credits', 'prof', 'org', 'position', 'phone', 'classType', 'creditPlan', 'devType', 'shootType', 'shootNote'].forEach((f) => eq('basic.' + f, got.basic[f], b[f]));
+    eq('basic.shootPeriods', (got.basic.shootPeriods || []).join(','), b.shootPeriods.join(','));
     Object.keys(d.overview).forEach((f) => eq('overview.' + f, got.overview[f], d.overview[f]));
     ['pre', 'inClass', 'post', 'evalCriteria', 'textbook', 'subTextbook', 'etc'].forEach((f) => eq('strategy.' + f, got.strategy[f], st[f]));
     items.forEach((x, i) => ['name', 'pct', 'desc'].forEach((f) => eq(`평가${i + 1}.${f}`, (got.strategy.evalItems[i] || {})[f], x[f])));
@@ -149,6 +156,7 @@ const check = (name, ok, detail) => results.push({ name, ok: !!ok, detail: detai
     check('PDF: 접수번호·과목명·조교수·경영대학 경영학부', text.includes(id) && text.includes(b.nameKo) && text.includes('조교수') && text.includes(b.org));
     check('PDF: 16주 표(영상 14·시험 2)', okWk, okWk ? '16주 일치' : wk.join(','));
     check('PDF: 평가 4항목·교재', /학습 참여도/.test(text) && /Laudon/.test(text));
+    check('PDF: 희망 촬영 시기(1월 상순 … 2월 중순 / 화·목 오전)', text.includes('희망 촬영 시기') && text.includes(b.shootPeriods.join(', ') + ' / ' + b.shootNote));
     check('PDF: 마지막 쪽 개인정보 동의 내역', /개인정보 수집·이용 동의 내역/.test(text) && /필수 동의 ○/.test(text));
     check('PDF: 전공구분 칸 없음·템플릿 태그 없음', !/전공구분/.test(text) && !/<\?|\?>/.test(text));
     await shot(pg, 'E-5-pdf');

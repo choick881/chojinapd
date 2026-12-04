@@ -388,7 +388,10 @@ function prepareRealSheet() {
   ht_fixReceiptMail_(lines);
   SpreadsheetApp.flush();
   setup();
-  ht_log_(lines, '· setup 완료');
+  ht_log_(lines, '· setup 완료 (신청목록 희망촬영시기 열 확인)');
+  ht_log_(lines, ht_getConfig_('예약모듈시트ID')
+    ? '· 예약모듈시트ID: 선정 시 셀프스튜디오 예약 시트 선정교수 탭에 자동 등록'
+    : "ℹ️ 설정 탭에 '예약모듈시트ID'(셀프스튜디오 예약 관리 시트 주소의 /d/ 와 /edit 사이)를 넣으면 선정 교수가 예약 모듈에 자동 등록됩니다. 비워 두면 지금처럼 손으로 복사합니다.");
   ht_log_(lines, '✅ 실제 시트 준비 끝. 다음: 배포 > 새 배포 > 웹 앱(실행: 나 / 액세스: 한양대학교 내 모든 사용자) → /exec 주소를 설정 탭 신청페이지URL에 넣기');
   return lines.join('\n');
 }

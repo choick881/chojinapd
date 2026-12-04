@@ -70,6 +70,15 @@ test('[샘플E] 제출 → 신청목록·신청상세·PDF·접수 메일, 다�
   assert.equal(back.data.strategy.evalItems.length, 4);
 });
 
+test('[샘플E] 희망 촬영 시기(셀프스튜디오): 신청목록 희망촬영시기 열에 한 줄로 기록', () => {
+  const sheets = defaultSheets();
+  sheets['개설과목'].push(sample.courseRow);
+  sheets['신청목록'][0].push('희망촬영시기');
+  const e = load({ sheets, user: USER });
+  assert.equal(e.g.submitApp({ id: '', data: copy(sample.data) }).ok, true);
+  assert.equal(e.sheet('신청목록').records()[0]['희망촬영시기'], '1월 상순, 1월 중순, 1월 하순, 2월 상순, 2월 중순 / 화·목 오전');
+});
+
 test('[샘플E] 심의 → 선정: 교수에게 선정 메일, 예약 모듈로 옮길 이메일·학기·과목명이 신청목록에 있다', () => {
   const e = env();
   e.g.submitApp({ id: '', data: copy(sample.data) });

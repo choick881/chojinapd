@@ -129,6 +129,11 @@ function load(opts = {}) {
   const sheets = {};
   Object.keys(tabs).forEach(n => { sheets[n] = new FakeSheet(n, tabs[n]); });
   const state = { user: opts.user || 'prof.a@hanyang.ac.kr', mails: [], files: {}, trashed: [], triggers: [], uuid: 0, folders: {}, props: {} };
+  const remote = {};
+  Object.keys(opts.remote || {}).forEach(id => {
+    remote[id] = {};
+    Object.keys(opts.remote[id]).forEach(n => { remote[id][n] = new FakeSheet(n, opts.remote[id][n]); });
+  });
   const iter = arr => { let i = 0; return { hasNext: () => i < arr.length, next: () => arr[i++] }; };
   const folderObj = id => ({
     id, getId: () => id, getName: () => state.folders[id] || 'PDF폴더',
@@ -147,7 +152,15 @@ function load(opts = {}) {
   };
   const ctx = {
     console,
-    SpreadsheetApp: { getActive: () => ss, flush: () => {} },
+    SpreadsheetApp: {
+      getActive: () => ss, flush: () => {},
+      // 다른 스프레드시트(예: 예약 모듈 관리 시트). opts.remote = { 시트ID: { 탭이름: 2차원 배열 } }
+      openById: id => {
+        const r = remote[id];
+        if (!r) throw new Error('문서를 찾을 수 없거나 권한이 없습니다: ' + id);
+        return { getId: () => id, getSheetByName: n => r[n] || null };
+      }
+    },
     Session: { getActiveUser: () => ({ getEmail: () => state.user }) },
     LockService: { getScriptLock: () => ({ waitLock: () => {}, releaseLock: () => {} }) },
     Utilities: {
@@ -195,6 +208,8 @@ function load(opts = {}) {
 
   return {
     g: ctx, ss, state,
+    /** opts.remote로 넣은 다른 스프레드시트의 탭 */
+    remote: (id, name) => remote[id] && remote[id][name],
     /** Code.gs 실행 환경의 Date */
     D: (...a) => new CtxDate(...a),
     sheet: n => sheets[n],

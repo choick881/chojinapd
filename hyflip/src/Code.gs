@@ -1,5 +1,6 @@
 /**
- * HY FLIP 플립러닝 콘텐츠 개발 신청 모듈 (v1.0.3)
+ * HY FLIP 플립러닝 콘텐츠 개발 신청 모듈 (v1.0.4)
+ * - v1.0.4: 셀프스튜디오 희망 촬영 시기(선택), 선정 시 예약 모듈 '선정교수' 탭 자동 등록(설정 '예약모듈시트ID')
  * - v1.0.3: 주차마다 유형(영상·오프라인·시험·없음)을 고르고, 영상 개발 주차 수를 자동 계산합니다.
  * - v1.0.2: 대리신청 기능 삭제. 책임교수 본인 계정으로만 신청·수정·제출할 수 있습니다.
  * - 데이터 시트: HYFLIP_신청시스템_데이터시트_v1.0 (구글 시트로 변환한 것)
@@ -100,6 +101,7 @@ function getInitData() {
     deadline: fmt_(cfg['신청마감']),
     devPeriod: fmt_(cfg['개발기간시작'], 'yyyy-MM-dd') + ' ~ ' + fmt_(cfg['개발기간종료'], 'yyyy-MM-dd'),
     minWeeks: { 'Smart-F': minWeeks_(cfg, 'Smart-F'), 'Smart-B': minWeeks_(cfg, 'Smart-B') },
+    shootSlots: shootSlots_(cfg),
     contact: String(cfg['담당자연락처'] || ''),
     evalDefault: EVAL_DEFAULT,
     apps: listMyApps_(u.email, cfg)
@@ -326,6 +328,35 @@ function validate_(data, cfg) {
   return e;
 }
 
+/* ───────────────────────── 희망 촬영 시기 (셀프스튜디오, 선택) ───────────────────────── */
+
+/** 개발기간을 열흘 단위(상순 1~10일·중순 11~20일·하순 21일~)로 나눈 선택지. 예) 12월 중순 … 2월 중순 */
+function shootSlots_(cfg) {
+  const s = cfg['개발기간시작'], e = cfg['개발기간종료'];
+  if (!(s instanceof Date) || !(e instanceof Date) || e < s) return [];
+  const part = function (d) { return Math.min(2, Math.floor((Number(fmt_(d, 'dd')) - 1) / 10)); };
+  const names = ['상순', '중순', '하순'], out = [];
+  let y = Number(fmt_(s, 'yyyy')), m = Number(fmt_(s, 'M')), p = part(s);
+  const ey = Number(fmt_(e, 'yyyy')), em = Number(fmt_(e, 'M')), ep = part(e);
+  while ((y < ey || (y === ey && (m < em || (m === em && p <= ep)))) && out.length < 36) {
+    out.push(m + '월 ' + names[p]);
+    if (++p > 2) { p = 0; if (++m > 12) { m = 1; y++; } }
+  }
+  return out;
+}
+/** 저장 전 정리: 셀프스튜디오가 아니면 비움, 목록 밖 값은 버림 */
+function cleanShootWish_(b, cfg) {
+  if (b.shootType !== '셀프스튜디오') { b.shootPeriods = []; b.shootNote = ''; return; }
+  const slots = shootSlots_(cfg);
+  b.shootPeriods = (Array.isArray(b.shootPeriods) ? b.shootPeriods : []).map(String).filter(function (x) { return slots.indexOf(x) !== -1; });
+  b.shootNote = String(b.shootNote || '').trim().slice(0, 100);
+}
+/** 신청목록·선정교수 비고에 쓰는 한 줄. 예) 1월 상순, 1월 중순 / 화·목 오전 */
+function shootWishText_(b) {
+  const p = (b.shootPeriods || []).join(', '), n = String(b.shootNote || '').trim();
+  return p && n ? p + ' / ' + n : (p || n);
+}
+
 /** payload = { id, data } */
 function submitApp(payload) {
   const u = requireUser_();
@@ -334,6 +365,7 @@ function submitApp(payload) {
   data.basic = data.basic || {};
   data.basic.semester = String(cfg['모집학기'] || '');
   data.basic.videoWeeks = videoWeeks_(data);            // 주차 유형에서 계산한 값으로 저장
+  cleanShootWish_(data.basic, cfg);
   const errors = validate_(data, cfg);
   if (errors.length) return { ok: false, errors: errors };
 
@@ -374,7 +406,8 @@ function submitApp(payload) {
       '교수명': b.prof, '소속': b.org, '직위': b.position, '이메일': profEmail, '휴대폰(선택)': (data.consent.optional ? (b.phone || '') : ''),
       '수업유형': b.classType, '학점구성': b.creditPlan, '개발구분': b.devType, '영상주차수': Number(b.videoWeeks),
       '촬영방식': b.shootType, '대리신청자이메일': '', '필수동의일시': data.consent.at,   // 열이 남아 있으면 비워 둠
-      '선택동의': data.consent.optional ? 'Y' : 'N', 'PDF링크': pdf.getUrl(), '학기종료일': cfg['학기종료일'] || ''
+      '선택동의': data.consent.optional ? 'Y' : 'N', 'PDF링크': pdf.getUrl(), '학기종료일': cfg['학기종료일'] || '',
+      '희망촬영시기': shootWishText_(b)
     };
     let row;
     if (isNew) {
@@ -500,21 +533,67 @@ function onStatusEdit(e) {
   if (row < 2 || col !== hm['선정상태']) return;
   const status = String(e.value || '');
   sheet.getRange(row, hm['상태변경일시']).setValue(new Date());
+  const cfg = getConfig_();
+  // 예약 모듈 '선정교수' 탭 자동 등록·삭제 (설정 '예약모듈시트ID'가 있을 때만). 실패해도 메일 처리는 계속
+  let sync = '';
+  try { sync = syncSelected_(sheet, row, status, cfg); } catch (err) { sync = '예약 모듈 등록 실패: ' + (err && err.message ? err.message : err); }
+  const note = function (msg) {
+    const t = [msg, sync].filter(function (x) { return x; }).join('\n');
+    if (t) e.range.setNote(t); else e.range.clearNote();
+  };
   const kindByStatus = { '선정': '선정', '미선정': '미선정', '보완요청': '보완요청' };
   const kind = kindByStatus[status];
-  if (!kind) { e.range.clearNote(); return; }                 // 접수·심의중: 메일 없음
+  if (!kind) { note(''); return; }                            // 접수·심의중: 메일 없음
   const need = { '미선정': ['미선정사유'], '보완요청': ['보완내용', '보완기한'] }[status] || [];
   const missing = need.filter(function (k) { return !sheet.getRange(row, hm[k]).getValue(); });
   if (missing.length) {
-    e.range.setNote('메일 미발송: ' + missing.join(', ') + ' 입력 후 상태를 다시 선택하세요.');
+    note('메일 미발송: ' + missing.join(', ') + ' 입력 후 상태를 다시 선택하세요.');
     sheet.getRange(row, hm['메일발송']).setValue('N');
     return;
   }
-  const cfg = getConfig_();
   const v = vars_(sheet, row, cfg);
   const sent = sendTemplate_(kind, v, v._to);
   sheet.getRange(row, hm['메일발송']).setValue(sent ? 'Y' : 'N');
-  e.range.setNote(sent ? (status + ' 메일 발송 ' + fmt_(new Date())) : '');
+  note(sent ? (status + ' 메일 발송 ' + fmt_(new Date())) : '');
+}
+
+/* ───────────────────────── 예약 모듈(B) 선정교수 자동 등록 ───────────────────────── */
+
+const BOOKING_SELECTED_TAB = '선정교수';
+/**
+ * 선정 → 예약 모듈 관리 시트 '선정교수' 탭에 [이메일, 학기, 과목명, 비고] 추가(같은 접수번호는 한 줄만)
+ * 선정이 아닌 상태로 바뀌면 그 접수번호 줄을 지움. 설정 '예약모듈시트ID'가 비어 있으면 아무것도 하지 않음(수동 복사)
+ * @return 셀 메모에 남길 한 줄('' = 할 일 없음)
+ */
+function syncSelected_(list, row, status, cfg) {
+  const ssId = String(cfg['예약모듈시트ID'] || '').trim();
+  if (!ssId) return '';
+  const hm = headers_(list);
+  const r = list.getRange(row, 1, 1, list.getLastColumn()).getValues()[0];
+  const g = function (k) { return hm[k] ? r[hm[k] - 1] : ''; };
+  const id = String(g('접수번호') || '').trim();
+  if (!id) return '';
+  const tab = SpreadsheetApp.openById(ssId).getSheetByName(BOOKING_SELECTED_TAB);
+  if (!tab) throw new Error("예약 모듈 시트에 '" + BOOKING_SELECTED_TAB + "' 탭이 없습니다.");
+  const th = headers_(tab);
+  ['이메일', '학기', '과목명', '비고'].forEach(function (k) { if (!th[k]) throw new Error("'선정교수' 탭에 '" + k + "' 열이 없습니다."); });
+  const last = tab.getLastRow();
+  const notes = last >= 2 ? tab.getRange(2, th['비고'], last - 1, 1).getValues() : [];
+  const hits = [];
+  notes.forEach(function (x, i) { if (String(x[0]).indexOf(id) !== -1) hits.push(i + 2); });
+  if (status === '선정') {
+    const wish = String(g('희망촬영시기') || '').trim();
+    const values = {
+      '이메일': String(g('이메일') || '').trim().toLowerCase(), '학기': semKey_(g('학기')) + '학기', '과목명': g('과목명(한)'),
+      '비고': '신청모듈 자동 · ' + id + (wish ? ' · 희망 촬영: ' + wish : '')
+    };
+    const target = hits.length ? hits[0] : Math.max(last, 1) + 1;
+    Object.keys(values).forEach(function (k) { tab.getRange(target, th[k]).setValue(values[k]); });
+    for (let i = hits.length - 1; i >= 1; i--) tab.deleteRow(hits[i]);
+    return '예약 모듈 선정교수 등록(8주 우선 예약)';
+  }
+  for (let i = hits.length - 1; i >= 0; i--) tab.deleteRow(hits[i]);
+  return hits.length ? '예약 모듈 선정교수에서 삭제' : '';
 }
 
 /* ───────────────────────── 월간 보관기간 처리 ───────────────────────── */
@@ -592,9 +671,19 @@ function setup() {
     const hm = headers_(sh_(name));
     required[name].forEach(function (h) { if (!hm[h]) throw new Error(name + ' 탭에 "' + h + '" 열이 없습니다.'); });
   });
+  // v1.0.4 선택 열: 없으면 신청목록 마지막 열 뒤에 머리글을 만듭니다
+  const list = sh_(SHEET.LIST);
+  if (!headers_(list)['희망촬영시기']) list.getRange(1, list.getLastColumn() + 1).setValue('희망촬영시기');
   const cfg = getConfig_();
   if (!cfg['PDF폴더ID']) throw new Error('설정 탭에 PDF폴더ID를 먼저 입력하세요.');
   DriveApp.getFolderById(String(cfg['PDF폴더ID']));   // 접근 권한 확인
+  // 예약 모듈 자동 등록(선택): 시트를 열 수 있고 '선정교수' 탭이 있는지 미리 확인 (처음 실행 때 권한 허용 창이 뜸)
+  if (String(cfg['예약모듈시트ID'] || '').trim()) {
+    let tab = null;
+    try { tab = SpreadsheetApp.openById(String(cfg['예약모듈시트ID']).trim()).getSheetByName(BOOKING_SELECTED_TAB); }
+    catch (err) { throw new Error('설정 탭 예약모듈시트ID로 시트를 열 수 없습니다: ' + (err && err.message ? err.message : err)); }
+    if (!tab) throw new Error("예약모듈시트ID 시트에 '" + BOOKING_SELECTED_TAB + "' 탭이 없습니다. 셀프스튜디오 예약 관리 시트의 ID인지 확인하세요.");
+  }
 
   // 메일문구 탭에 필요한 구분이 모두 있는지 확인 (없으면 해당 메일이 조용히 발송되지 않음)
   const m = sh_(SHEET.MAIL);
