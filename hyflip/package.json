@@ -1,0 +1,26 @@
+{
+  "name": "hyflip-apply",
+  "version": "1.0.3",
+  "private": true,
+  "description": "HY FLIP 플립러닝 콘텐츠 개발 신청 모듈 (Google Apps Script)",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "node scripts/check-syntax.js && node scripts/build-tools.js --check",
+    "build:tools": "node scripts/build-tools.js",
+    "dist": "node scripts/make-distribution.js",
+    "preview": "node preview/server.js",
+    "shots": "node preview/shots.js",
+    "e2e:samples": "node preview/samples-e2e.js",
+    "e2e:sampleE": "node preview/sampleE-e2e.js",
+    "push": "clasp push",
+    "deploy:test": "bash scripts/deploy.sh test",
+    "deploy:prod": "bash scripts/deploy.sh prod",
+    "setup:google": "node scripts/setup-google.js"
+  },
+  "devDependencies": {
+    "@google/clasp": "2.4.2",
+    "jsqr": "1.4.0",
+    "pngjs": "5.0.0",
+    "qrcode": "1.5.4"
+  }
+}
