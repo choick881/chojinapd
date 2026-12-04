@@ -232,6 +232,17 @@ test('선정 교수 예약 우선권: 일반 4주, 선정 교수 8주', () => {
   assert.equal(env.call('apiAdminData').upcoming.find((b) => b.email === A), undefined); // 14일 밖
 });
 
+test('공휴일 탭 날짜는 예약 불가(기본), 설정을 Y로 바꾸면 셀프 이용 가능', () => {
+  const env = fresh();
+  env.ss().getSheetByName('공휴일').appendRow(['2026-12-03', '학교 휴무일']);
+  env.as(A);
+  assert.throws(() => env.call('apiCreateBooking', form({ date: '2026-12-03' })), /공휴일에는 스튜디오를 예약할 수 없습니다/);
+  assert.equal(env.call('apiBootstrap').config.holidayBooking, false);
+  env.setConfig('공휴일 셀프 이용(Y/N)', 'Y');
+  assert.equal(env.call('apiBootstrap').config.holidayBooking, true);
+  assert.equal(env.call('apiCreateBooking', form({ date: '2026-12-03' })).status, '확정');
+});
+
 test('촬영 유형은 설정된 3종만 허용', () => {
   const env = fresh();
   env.as(A);

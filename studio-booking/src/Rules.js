@@ -33,6 +33,7 @@ var Rules = (function () {
     sanctionDays: 30,           // 1개월(30일) 예약 제한
     maxAdvanceDays: 28,         // 일반 이용자 예약 가능 기간(일). null = 제한 없음
     selectedAdvanceDays: 56,    // 선정 교수 예약 가능 기간(일) — 예약 우선권
+    holidayBooking: false,      // 공휴일 셀프 이용 예약 허용 여부(기본: 막음)
     personalYears: 2,           // 개인정보 보관
     historyYears: 10,           // 업무 이력 보관
   };
@@ -156,7 +157,9 @@ var Rules = (function () {
       }
     }
 
-    if (req.support) {
+    if (!c.holidayBooking && isHoliday(req.date, ctx.holidays)) {
+      e.push('공휴일에는 스튜디오를 예약할 수 없습니다.');
+    } else if (req.support) {
       if (!isWorkday(req.date, ctx.holidays)) e.push('촬영 지원은 평일(공휴일 제외)에만 신청할 수 있습니다.');
       if (s < c.supportStartMin || en > c.supportEndMin) {
         e.push('촬영 지원은 담당자 근무시간(' + fmtMin(c.supportStartMin) + '~' + fmtMin(c.supportEndMin) + ') 안에서만 신청할 수 있습니다.');

@@ -173,6 +173,11 @@
     if (S.date && advDays() && S.date > addDays(today(), advDays())) {
       box.innerHTML = '<div class="note err">오늘부터 ' + advDays() + '일 이내만 예약할 수 있습니다.</div>'; return;
     }
+    if (S.date && !cfg().holidayBooking && S.d.holidays.indexOf(S.date) !== -1) {
+      box.innerHTML = '<div class="note err">공휴일에는 스튜디오를 예약할 수 없습니다. 다른 날짜를 골라 주세요.</div>';
+      $('#usage').hidden = true;
+      return;
+    }
     if (S.date && $('#support').checked && !isWorkday(S.date)) {
       note.hidden = false; note.textContent = '주말·공휴일에는 촬영 지원을 신청할 수 없습니다. 지원 없이 예약하시거나 평일을 골라 주세요.';
     }

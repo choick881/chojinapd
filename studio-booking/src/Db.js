@@ -165,6 +165,7 @@ var CONFIG_TEXT = [
   ['웹앱 주소', 'webUrl', '', '배포 후 /exec 로 끝나는 주소를 붙여 넣으세요(메일·QR 링크에 사용)'],
   ['스크립트 편집기', 'scriptEditorUrl', '', 'setup이 자동으로 채웁니다. 이 관리 시트를 움직이는 Apps Script 주소입니다. 시트 메뉴 확장 프로그램 > Apps Script는 쓰지 마세요(관계없는 빈 프로젝트가 새로 생깁니다)'],
   ['전날 리마인더 메일(Y/N)', 'reminder', 'Y', '이용 전날 15시에 안내 메일 발송'],
+  ['공휴일 셀프 이용(Y/N)', 'holidayBooking', 'N', "N이면 공휴일('공휴일' 탭 + 구글 대한민국 공휴일 캘린더)에는 예약할 수 없음. 건물을 여는 날만 Y"],
   ['촬영 유형', 'shootTypes', '일반 강의, 태블릿 판서 강의, 기타', '쉼표로 구분'],
   ['용도', 'purposes', '플립러닝 개발, 일반 강의, 직무·기타', '쉼표로 구분'],
   ['이용자 구분', 'userTypes', '교수, 강사·비전임 교원, 직원, 조교(학과·개인), 기타', '예약 화면 필수 선택지(쉼표로 구분). 통계에 구분별로 집계'],
@@ -184,6 +185,7 @@ function loadConfig() {
     else c[d[1]] = Number(v);
   });
   CONFIG_TEXT.forEach(function (d) { c[d[1]] = map[d[0]] !== undefined ? map[d[0]] : d[2]; });
+  c.holidayBooking = /^y/i.test(String(c.holidayBooking || ''));
   c.shootTypes = splitList(c.shootTypes);
   c.purposes = splitList(c.purposes);
   c.userTypes = splitList(c.userTypes);

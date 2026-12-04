@@ -190,7 +190,7 @@ function apiBootstrap() {
       openMin: cfg.openMin, closeMin: cfg.closeMin, slotMin: cfg.slotMin, dailyMaxMin: cfg.dailyMaxMin,
       supportStartMin: cfg.supportStartMin, supportEndMin: cfg.supportEndMin, maxAdvanceDays: adv, generalAdvanceDays: cfg.maxAdvanceDays, selectedAdvanceDays: cfg.selectedAdvanceDays,
       deadlineMin: cfg.deadlineMin, noShowGraceMin: cfg.noShowGraceMin, checkinEarlyMin: cfg.checkinEarlyMin,
-      sanctionThreshold: cfg.sanctionThreshold, sanctionDays: cfg.sanctionDays,
+      sanctionThreshold: cfg.sanctionThreshold, sanctionDays: cfg.sanctionDays, holidayBooking: cfg.holidayBooking,
     },
     shootTypes: cfg.shootTypes,
     purposes: cfg.purposes,
@@ -270,7 +270,7 @@ function apiCreateBooking(form) {
     var excludeEvent = old && old.studioId === studio.code ? old.eventId : null;
     var check = Rules.validateRequest(req, {
       now: now, config: cfg,
-      holidays: req.support ? loadHolidays(req.date, req.date) : [],
+      holidays: (req.support || !cfg.holidayBooking) ? loadHolidays(req.date, req.date) : [],
       busy: /^\d{4}-\d{2}-\d{2}$/.test(String(req.date)) ? calendarBusy(studio, req.date, excludeEvent) : [],
       sameDayBookings: allBookings().filter(function (b) {
         return b.email === email && b.date === req.date && isOccupying(b) && (!old || b.id !== old.id);

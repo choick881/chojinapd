@@ -61,12 +61,13 @@ function st_free_(studios, date) {
   return studios.every(function (s) { return calendarBusy(s, date, null).length === 0; });
 }
 
-/** 오늘+from일부터 하루씩 보며 조건에 맞는 날(평일 여부·캘린더 비어 있음) */
+/** 오늘+from일부터 하루씩 보며 조건에 맞는 날(공휴일 아님·평일 여부·캘린더 비어 있음) */
 function st_pickDay_(from, studios, needWorkday, holidays) {
   var today = nowKst().date;
   for (var i = from; i < from + 30; i++) {
     var d = Rules.addDays(today, i);
     if (needWorkday && !Rules.isWorkday(d, holidays)) continue;
+    if (Rules.isHoliday(d, holidays)) continue;   // 공휴일은 예약이 막힐 수 있으므로(설정 '공휴일 셀프 이용') 점검일에서 뺌
     if (st_free_(studios, d)) return d;
   }
   throw new Error('점검에 쓸 빈 날짜를 찾지 못했습니다. cleanupSelfTest를 실행한 뒤 다시 시도하세요.');

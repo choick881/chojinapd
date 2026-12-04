@@ -76,6 +76,15 @@ test('촬영 지원: 평일 08:30~17:30, 공휴일 제외', () => {
   assert.equal(errs(req({ date: '2026-12-05', startMin: R.toMin('20:00'), endMin: R.toMin('22:00') }), ctx()).length, 0);
 });
 
+test('공휴일: 기본은 셀프 이용도 예약 불가, 설정 Y면 지원 없는 셀프 이용만 가능, 주말은 그대로 가능', () => {
+  const hol = ctx({ holidays: ['2026-12-25'] });
+  assert.match(errs(req({ date: '2026-12-25' }), hol).join(), /공휴일에는 스튜디오를 예약할 수 없습니다/);
+  assert.equal(errs(req({ date: '2026-12-05' }), ctx()).length, 0);                 // 토요일, 지원 없음
+  const yes = ctx({ holidays: ['2026-12-25'], config: Object.assign({}, C, { holidayBooking: true }) });
+  assert.equal(errs(req({ date: '2026-12-25' }), yes).length, 0);
+  assert.match(errs(req({ date: '2026-12-25', support: true }), yes).join(), /평일/);  // 지원은 여전히 평일만
+});
+
 test('노쇼 제재 중에는 예약 불가', () => {
   assert.ok(errs(req(), ctx({ sanctionUntil: '2026-12-10' })).length);
   assert.equal(errs(req(), ctx({ sanctionUntil: '2026-11-29' })).length, 0);
