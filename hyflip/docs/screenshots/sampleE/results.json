@@ -1,0 +1,90 @@
+{
+ "id": "FL-2027-1-001",
+ "results": [
+  {
+   "name": "과목 검색 → 요약 카드(학수번호·과목명·영문·학과·학점·학년)",
+   "ok": true,
+   "detail": "TEST0005-01 · 경영정보시스템 Management Information Systems · 경영학부 · 3학점 · 권장 2학년 다른 과목 선택"
+  },
+  {
+   "name": "소속 → 개설학과(경영학부)로 미리 채움",
+   "ok": true,
+   "detail": "경영학부"
+  },
+  {
+   "name": "기본정보 통과",
+   "ok": true,
+   "detail": "교과목 개요 "
+  },
+  {
+   "name": "평가 비율 합계 100% (출석20·중간30·기말40·참여10)",
+   "ok": true,
+   "detail": "합계 100%"
+  },
+  {
+   "name": "영상 개발 주차 14주 (8·16주차 시험)",
+   "ok": true,
+   "detail": "14주"
+  },
+  {
+   "name": "주차별 설계 통과 (Smart-F 최소 8주)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "제출 → 접수번호",
+   "ok": true,
+   "detail": "FL-2027-1-001"
+  },
+  {
+   "name": "접수 안내 메일 본인 1통",
+   "ok": true,
+   "detail": "test.prof.e@hanyang.ac.kr"
+  },
+  {
+   "name": "저장 내용 = 원본 (기본정보·개요·전략·평가·16주)",
+   "ok": true,
+   "detail": "모든 칸 일치"
+  },
+  {
+   "name": "PDF: 접수번호·과목명·조교수·경영대학 경영학부",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "PDF: 16주 표(영상 14·시험 2)",
+   "ok": true,
+   "detail": "16주 일치"
+  },
+  {
+   "name": "PDF: 평가 4항목·교재",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "PDF: 마지막 쪽 개인정보 동의 내역",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "PDF: 전공구분 칸 없음·템플릿 태그 없음",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "심의중(메일 없음) → 선정 메일 본인 1통",
+   "ok": true,
+   "detail": "[HY FLIP] 선정 경영정보시스템"
+  },
+  {
+   "name": "선정 후 교수 수정 불가",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "예약 모듈로 옮길 값(이메일·학기·과목명)",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}
