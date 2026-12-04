@@ -1,0 +1,22 @@
+name: 셀프스튜디오 예약 자동 테스트
+on:
+  push:
+    paths: ['studio-booking/**', '.github/workflows/studio-test.yml']
+  pull_request:
+    paths: ['studio-booking/**', '.github/workflows/studio-test.yml']
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: studio-booking
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: studio-booking/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - run: node --test test/*.test.js
