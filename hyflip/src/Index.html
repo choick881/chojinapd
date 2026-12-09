@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700&display=swap">
+<style>
+  /* ── 디자인 토큰 (디자인/01_디자인지시서 4장) ── */
+  :root {
+    --navy:#0E3A74; --navy-d:#0A2C59; --deep:#0B1F3A; --deep2:#132C4F;
+    --tint:#EEF2F8; --tint2:#DFE7F2;
+    --bg:#F4F5F7; --paper:#FFFFFF; --line:#DCE1E9; --line2:#C3CBD8;
+    --ink:#1B2230; --muted:#566074;
+    --err:#B42318; --err-bg:#FDF1EF; --ok:#127A3E; --ok-bg:#ECF7F0; --warn:#9A5B00; --warn-bg:#FFF6E6;
+    --gold:#8A6A1F; --gold-l:#D9B867;          /* 금색: 접수번호에만 사용 */
+    --serif:"Noto Serif KR","Nanum Myeongjo","AppleMyungjo",serif;
+    --sans:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    --r:6px; --shadow:0 1px 2px rgba(11,31,58,.05),0 6px 20px rgba(11,31,58,.06);
+  }
+  * { box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body { margin:0; font-family:var(--sans); color:var(--ink); background:var(--bg); font-size:17px; line-height:1.7; word-break:keep-all; overflow-wrap:anywhere; }
+  a { color:var(--navy); }
+  .serif { font-family:var(--serif); font-weight:700; letter-spacing:-.01em; }
+  .eyebrow { font-size:12px; font-weight:700; letter-spacing:.18em; color:var(--navy); text-transform:uppercase; display:flex; align-items:center; gap:10px; }
+  .eyebrow::before { content:""; width:28px; height:1px; background:currentColor; opacity:.6; }
+  .muted { color:var(--muted); }
+  svg.i { width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+
+  /* ── 헤더 ── */
+  header.top { background:var(--deep); color:#fff; }
+  .top-in { max-width:1040px; margin:0 auto; padding:14px 20px; display:flex; align-items:center; justify-content:space-between; gap:16px; }
+  .brand { display:flex; align-items:center; gap:12px; color:#fff; text-decoration:none; cursor:pointer; background:none; border:0; padding:0; font:inherit; text-align:left; }
+  .brand img { height:36px; width:auto; display:block; }
+  .brand .wm { font-family:var(--serif); font-weight:700; font-size:19px; letter-spacing:.02em; line-height:1.2; }
+  .brand .wm small { display:block; font-family:var(--sans); font-weight:400; font-size:12px; opacity:.72; letter-spacing:0; }
+  .who { font-size:13.5px; opacity:.85; display:flex; align-items:center; gap:8px; }
+  .who .dot { width:8px; height:8px; border-radius:50%; background:#4ADE80; }
+
+  main { max-width:1040px; margin:0 auto; padding:0 20px 96px; }
+
+  /* ── 버튼 ── */
+  .btn { font:inherit; font-size:16px; font-weight:600; min-height:50px; padding:0 22px; border-radius:var(--r); border:1px solid var(--navy); background:#fff; color:var(--navy); cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none; transition:background .15s, color .15s; }
+  .btn:hover { background:var(--tint); }
+  .btn.primary { background:var(--navy); color:#fff; }
+  .btn.primary:hover { background:var(--navy-d); }
+  .btn.light { background:#fff; color:var(--deep); border-color:#fff; }
+  .btn.light:hover { background:var(--tint); }
+  .btn.ghost { border-color:transparent; background:transparent; }
+  .btn.big { min-height:58px; font-size:17.5px; padding:0 30px; }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible, .brand:focus-visible { outline:3px solid #7FA6DB; outline-offset:2px; }
+  .btn-link { font:inherit; font-size:15px; background:none; border:0; padding:6px 4px; color:var(--navy); text-decoration:underline; text-underline-offset:3px; cursor:pointer; min-height:40px; }
+
+  /* ── 공통 카드·안내 ── */
+  .card { background:var(--paper); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); }
+  .notice { background:var(--tint); border-left:4px solid var(--navy); padding:14px 18px; border-radius:var(--r); font-size:15.5px; }
+  .notice.warn { border-color:var(--err); background:var(--err-bg); }
+  .notice.ok { border-color:var(--ok); background:var(--ok-bg); }
+  .loading { text-align:center; color:var(--muted); padding:80px 20px; }
+  .spin { width:36px; height:36px; border:3px solid var(--tint2); border-top-color:var(--navy); border-radius:50%; margin:0 auto 14px; animation:sp 1s linear infinite; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+
+  /* ── 첫 화면: 히어로 ── */
+  html, body { overflow-x:clip; }
+  .hero { position:relative; background:var(--deep); color:#fff; overflow:hidden; margin:0 calc(50% - 50vw); }   /* 화면 가로 전체 */
+  .hero-bg { position:absolute; inset:0; background-size:cover; background-position:center right; }
+  .hero-bg::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg, rgba(11,31,58,.96) 0%, rgba(11,31,58,.82) 45%, rgba(11,31,58,.35) 100%); }
+  .hero-deco { position:absolute; right:-60px; top:50%; transform:translateY(-50%); width:440px; height:440px; color:rgba(255,255,255,.06); }
+  .hero-deco svg { width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:.6; }
+  .hero-in { position:relative; max-width:1040px; margin:0 auto; padding:64px 20px 120px; }
+  .hero .eyebrow { color:#C8D3E3; }
+  .hero .eyebrow .rec { width:7px; height:7px; border-radius:50%; background:#E5484D; }
+  .hero .eyebrow::before { display:none; }
+  .hero h1 { font-family:var(--serif); font-weight:700; font-size:44px; line-height:1.3; margin:16px 0 14px; letter-spacing:-.02em; }
+  .hero p.lead { font-size:17px; color:#D5DDEA; max-width:560px; margin:0 0 28px; }
+  .hero .cta { display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  .dday { display:inline-flex; align-items:center; gap:8px; border:1px solid rgba(255,255,255,.35); border-radius:var(--r); padding:0 16px; min-height:50px; font-size:15px; }
+  .dday b { font-size:17px; }
+
+  .infos { position:relative; margin:-64px 0 0; display:grid; grid-template-columns:repeat(4,1fr); background:#fff; border:1px solid var(--line); border-radius:var(--r); box-shadow:0 10px 30px rgba(11,31,58,.10); }
+  .info { padding:22px 22px 20px; border-right:1px solid var(--line); }
+  .info:last-child { border-right:0; }
+  .info .ic { color:var(--navy); margin-bottom:10px; }
+  .info .k { font-family:var(--serif); font-weight:700; font-size:16px; }
+  .info .v { font-size:14.5px; color:var(--muted); margin-top:2px; line-height:1.55; }
+
+  .section { margin-top:56px; }
+  .sec-head { display:flex; align-items:flex-end; justify-content:space-between; gap:16px; margin-bottom:18px; flex-wrap:wrap; }
+  .sec-head h2 { font-family:var(--serif); font-weight:700; font-size:28px; margin:8px 0 0; color:var(--deep); }
+
+  /* 내 신청서 목록 */
+  .apps { overflow:hidden; }
+  .app-row { display:grid; grid-template-columns:170px 1fr 120px 170px 190px; gap:12px; align-items:center; padding:16px 22px; border-top:1px solid var(--line); }
+  .app-row.head { border-top:0; background:#F8F9FB; font-size:13.5px; font-weight:700; color:var(--muted); padding-top:12px; padding-bottom:12px; }
+  .app-row .k { display:none; }
+  .app-row .course { font-weight:600; }
+  .app-row .acts { display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap; }
+  .app-row .acts .btn { min-height:42px; font-size:15px; padding:0 14px; }
+  .rid { font-family:var(--serif); font-weight:700; color:var(--gold); letter-spacing:.02em; }
+  .badge { display:inline-flex; align-items:center; gap:6px; font-size:13.5px; font-weight:600; padding:3px 10px; border-radius:999px; background:#EEF0F3; color:#3F4757; white-space:nowrap; }
+  .badge::before { content:""; width:7px; height:7px; border-radius:50%; background:currentColor; opacity:.8; }
+  .s-recv { background:var(--tint); color:var(--navy); }
+  .s-review { background:#E8F1FD; color:#1F5FAD; }
+  .s-fix { background:var(--warn-bg); color:var(--warn); }
+  .s-pass { background:var(--ok-bg); color:var(--ok); }
+  .s-fail { background:#EEF0F3; color:#5B6578; }
+  .empty { text-align:center; padding:44px 20px 40px; }
+  .empty img, .empty .ill { width:150px; height:150px; object-fit:contain; margin:0 auto 10px; display:block; }
+  .empty .ill { color:var(--line2); }
+  .empty .ill svg { width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1; stroke-linecap:round; stroke-linejoin:round; }
+  .empty p { margin:0; color:var(--muted); }
+
+  /* 절차 01 02 03 */
+  .process { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--line2); }
+  .process > div { padding:26px 24px 8px 0; }
+  .process > div + div { padding-left:24px; border-left:1px solid var(--line); }
+  .process .no { font-family:var(--serif); font-weight:700; font-size:34px; color:var(--navy); line-height:1; }
+  .process h3 { font-family:var(--serif); font-size:18px; margin:14px 0 6px; }
+  .process p { margin:0; font-size:15px; color:var(--muted); }
+  .contact { margin-top:40px; padding-top:20px; border-top:1px solid var(--line); font-size:15px; color:var(--muted); }
+
+  /* ── 작성 화면 ── */
+  .back { display:inline-flex; align-items:center; gap:4px; margin:22px 0 14px; font-size:15.5px; color:var(--navy); background:none; border:0; cursor:pointer; padding:6px 0; font-family:inherit; }
+  .stepper { list-style:none; margin:0 0 18px; padding:0; display:grid; grid-template-columns:repeat(6,1fr); gap:0; background:#fff; border:1px solid var(--line); border-radius:var(--r); overflow:hidden; }
+  .stepper li { display:flex; align-items:center; gap:10px; padding:14px 14px; color:#8A93A3; border-right:1px solid var(--line); position:relative; font-size:14.5px; line-height:1.35; }
+  .stepper li:last-child { border-right:0; }
+  .stepper li small { display:block; font-size:11px; letter-spacing:.14em; font-weight:700; }
+  .stepper li .ic { width:38px; height:38px; border-radius:50%; border:1px solid var(--line2); display:flex; align-items:center; justify-content:center; flex:none; }
+  .stepper li .ic svg.i { width:19px; height:19px; }
+  .stepper li.done { color:var(--navy); }
+  .stepper li.done .ic { border-color:var(--navy); background:var(--tint); }
+  .stepper li.on { color:var(--deep); font-weight:700; background:var(--tint); }
+  .stepper li.on::after { content:""; position:absolute; left:0; right:0; bottom:0; height:3px; background:var(--navy); }
+  .stepper li.on .ic { background:var(--navy); border-color:var(--navy); color:#fff; }
+  .stepper-m { display:none; }
+
+  .form-card { padding:36px 40px 0; }
+  .step-head { margin-bottom:26px; padding-bottom:22px; border-bottom:1px solid var(--line); }
+  .step-head .eyebrow span { color:#8A93A3; letter-spacing:.1em; }
+  .step-head h2 { font-family:var(--serif); font-weight:700; font-size:28px; margin:10px 0 6px; color:var(--deep); line-height:1.4; }
+  .step-head p { margin:0; color:var(--muted); font-size:16px; }
+  h3.sub { font-family:var(--serif); font-size:19px; margin:34px 0 12px; color:var(--deep); display:flex; align-items:center; gap:10px; }
+  h3.sub:first-child { margin-top:0; }
+
+  .field { margin:0 0 20px; }
+  label.lb { display:block; font-weight:600; font-size:15.5px; margin:0 0 7px; }
+  label.lb .req { color:var(--err); margin-left:3px; }
+  .hint { font-size:14px; color:var(--muted); margin-top:6px; line-height:1.55; }
+  input[type=text], input[type=email], input[type=number], select, textarea { width:100%; min-height:50px; padding:11px 14px; border:1px solid var(--line2); border-radius:var(--r); font:inherit; font-size:16.5px; background:#fff; color:var(--ink); transition:border-color .15s, box-shadow .15s; }
+  input:hover, select:hover, textarea:hover { border-color:#9AA6B8; }
+  input:focus, select:focus, textarea:focus { border-color:var(--navy); box-shadow:0 0 0 3px rgba(14,58,116,.14); outline:none; }
+  textarea { min-height:130px; resize:vertical; line-height:1.65; }
+  select { appearance:none; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%23566074' stroke-width='2' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:40px; }
+  input:disabled, select:disabled, textarea:disabled { background:#F3F5F8; color:#4A5163; }
+  .invalid { border-color:var(--err) !important; background:var(--err-bg) !important; }
+  .flash { animation:fl 1.4s ease; }
+  @keyframes fl { 0%,40% { background:#FFF7D6; border-color:#D9B867; } 100% { background:#fff; } }
+  .count { font-size:13px; color:#8A93A3; text-align:right; margin-top:4px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:0 20px; }
+  .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:0 20px; }
+
+  .rules { list-style:none; counter-reset:r; margin:0; padding:0; display:grid; gap:8px; }
+  .rules li { counter-increment:r; display:grid; grid-template-columns:40px 1fr; gap:6px; padding:14px 16px; border:1px solid var(--line); border-radius:var(--r); font-size:15.5px; background:#FBFCFD; }
+  .rules li::before { content:counter(r, decimal-leading-zero); font-family:var(--serif); font-weight:700; color:var(--navy); }
+  .kv { width:100%; border-collapse:collapse; font-size:15.5px; }
+  .kv th, .kv td { border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:12px 14px; text-align:left; vertical-align:top; }
+  .kv th { background:#F6F8FA; width:28%; font-weight:600; color:#3A4252; }
+  .check { display:flex; gap:14px; align-items:flex-start; margin:10px 0; padding:16px 18px; border:1px solid var(--line2); border-radius:var(--r); cursor:pointer; font-size:16px; background:#fff; }
+  .check:has(input:checked) { border-color:var(--navy); background:var(--tint); }
+  .chips { display:flex; flex-wrap:wrap; gap:8px; margin:2px 0 10px; }
+  .chip { display:inline-flex; align-items:center; gap:6px; padding:8px 14px; border:1px solid var(--line2); border-radius:999px; background:#fff; font-size:15px; cursor:pointer; min-height:40px; }
+  .chip input { width:18px; height:18px; margin:0; accent-color:var(--navy); }
+  .chip.on { border-color:var(--navy); background:#eef2f8; font-weight:600; }
+  .lb .opt { font-weight:400; color:var(--muted, #6b7280); font-size:13px; }
+  .check input { width:22px; height:22px; margin:3px 0 0; accent-color:var(--navy); flex:none; cursor:pointer; }
+  .check.invalid-box { border-color:var(--err); background:var(--err-bg); }
+  .account { display:flex; gap:14px; align-items:center; padding:16px 18px; border-radius:var(--r); background:var(--tint); }
+  .account .ic { width:44px; height:44px; border-radius:50%; background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; flex:none; }
+  .account b { font-size:17px; }
+  .account div div { font-size:14.5px; color:var(--muted); }
+
+  .search { position:relative; }
+  .search svg.i { position:absolute; left:15px; top:50%; transform:translateY(-50%); color:var(--muted); }
+  .search input { padding-left:46px; min-height:56px; font-size:17px; border-color:var(--navy); }
+  .results { border:1px solid var(--line2); border-radius:var(--r); max-height:300px; overflow:auto; margin-top:6px; background:#fff; box-shadow:var(--shadow); }
+  .results div { padding:13px 16px; border-bottom:1px solid var(--line); cursor:pointer; font-size:15.5px; min-height:48px; }
+  .results div:last-child { border-bottom:0; }
+  .results div:hover, .results div:focus { background:var(--tint); outline:none; }
+  .results b { color:var(--navy); }
+  .picked { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:16px 18px; border:1px solid var(--navy); border-radius:var(--r); background:var(--tint); margin:0 0 8px; font-size:16.5px; }
+  .picked b { color:var(--navy); }
+  .picked .muted { font-size:14.5px; margin-top:2px; }
+
+  .flow { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; position:relative; }
+  .flow .field { position:relative; }
+  .flow .phase { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.12em; color:#fff; background:var(--navy); padding:2px 9px; border-radius:3px; margin-bottom:6px; }
+  .flow .field + .field::before { content:"→"; position:absolute; left:-17px; top:2px; color:var(--line2); font-size:18px; }
+  .eval { border:1px solid var(--line); border-radius:var(--r); overflow:hidden; }
+  .eval-row { display:grid; grid-template-columns:1.1fr 110px 2fr 64px; gap:10px; padding:10px 12px; border-top:1px solid var(--line); align-items:center; }
+  .eval-row.head { border-top:0; background:#F6F8FA; font-size:14px; font-weight:700; color:var(--muted); }
+  .eval-row .k { display:none; }
+  .sumbar { display:flex; align-items:center; gap:14px; margin:12px 0 4px; }
+  .sumbar .track { flex:1; height:8px; background:#E8ECF2; border-radius:99px; overflow:hidden; }
+  .sumbar .track i { display:block; height:100%; background:var(--err); border-radius:99px; transition:width .25s; }
+  .sumbar.good .track i { background:var(--ok); }
+  .sum { font-weight:700; font-size:16px; color:var(--err); white-space:nowrap; }
+  .sumbar.good .sum { color:var(--ok); }
+
+  .weeks-top { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+  .pill { font-size:14.5px; background:var(--tint); color:var(--navy); padding:5px 12px; border-radius:999px; font-weight:600; }
+  details.wk { border:1px solid var(--line); border-radius:var(--r); margin-bottom:8px; background:#fff; }
+  details.wk[open] { border-color:var(--line2); box-shadow:var(--shadow); }
+  details.wk summary { padding:14px 18px; cursor:pointer; font-weight:600; display:flex; align-items:center; gap:12px; list-style:none; min-height:56px; }
+  details.wk summary::-webkit-details-marker { display:none; }
+  details.wk summary::after { content:"+"; margin-left:auto; font-size:22px; color:var(--muted); font-weight:400; }
+  details.wk[open] summary::after { content:"–"; }
+  details.wk .no { font-family:var(--serif); font-weight:700; color:var(--navy); min-width:58px; }
+  details.wk .st { width:10px; height:10px; border-radius:50%; border:2px solid var(--line2); flex:none; }
+  details.wk.filled .st { background:var(--ok); border-color:var(--ok); }
+  details.wk .tp { color:var(--ink); }
+  details.wk .tp.none { color:#8A93A3; font-weight:400; }
+  details.wk .tag { font-size:12.5px; background:var(--tint); color:var(--navy); padding:2px 8px; border-radius:3px; font-weight:600; white-space:nowrap; }
+  details.wk.fixed { background:#F8F9FB; }
+  details.wk.fixed .tag { background:#E6E9EE; color:#5B6578; }
+  details.wk .body { padding:4px 18px 18px; }
+
+  .chk-list { display:grid; gap:8px; margin:22px 0 0; }
+  .chk-item { display:flex; align-items:center; gap:12px; padding:12px 16px; border:1px solid var(--line); border-radius:var(--r); font-size:15.5px; }
+  .chk-item .mk { width:26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none; }
+  .chk-item.ok .mk { background:var(--ok-bg); color:var(--ok); }
+  .chk-item.no { border-color:#F3C9C2; background:var(--err-bg); }
+  .chk-item.no .mk { background:#fff; color:var(--err); font-weight:700; }
+  .chk-item .btn-link { margin-left:auto; }
+
+  .errbox { margin:0 0 24px; padding:16px 20px; border:1px solid #F3C9C2; border-left:4px solid var(--err); background:var(--err-bg); border-radius:var(--r); }
+  .errbox b { color:var(--err); }
+  .errbox ul { margin:6px 0 0; padding-left:20px; }
+  .errbox li { color:#7A1D14; font-size:15.5px; }
+
+  .navbar { position:sticky; bottom:0; z-index:5; margin:36px -40px 0; padding:14px 40px; background:rgba(255,255,255,.97); border-top:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; gap:10px; border-radius:0 0 var(--r) var(--r); backdrop-filter:blur(6px); }
+  .navbar .r { display:flex; gap:8px; align-items:center; margin-left:auto; }
+  .saved { font-size:13.5px; color:var(--muted); margin-right:6px; }
+
+  /* 제출 완료 */
+  .done { max-width:720px; margin:40px auto 0; padding:44px 44px 40px; text-align:center; }
+  .done .art { width:180px; height:180px; margin:0 auto 18px; }
+  .done .art img { width:100%; height:100%; object-fit:cover; border-radius:50%; }
+  .done .art .ok { width:100%; height:100%; border-radius:50%; background:var(--ok-bg); color:var(--ok); display:flex; align-items:center; justify-content:center; }
+  .done .art .ok svg.i { width:72px; height:72px; stroke-width:1.4; }
+  .done h2 { font-family:var(--serif); font-size:30px; margin:12px 0 6px; color:var(--deep); }
+  .done .eyebrow { justify-content:center; }
+  .receipt { display:inline-block; margin:18px 0 6px; padding:14px 26px; border:1px solid #E6D6AE; background:#FCF8EE; border-radius:var(--r); }
+  .receipt small { display:block; font-size:12.5px; letter-spacing:.14em; color:var(--gold); font-weight:700; }
+  .receipt .rid { font-size:30px; }
+  .next { text-align:left; display:grid; gap:10px; margin:28px 0 30px; }
+  .next div { display:grid; grid-template-columns:44px 1fr; gap:8px; padding:16px 18px; border:1px solid var(--line); border-radius:var(--r); }
+  .next .n { font-family:var(--serif); font-weight:700; color:var(--navy); font-size:20px; }
+
+  .toast { position:fixed; bottom:96px; left:50%; transform:translateX(-50%); background:var(--deep); color:#fff; padding:12px 20px; border-radius:var(--r); font-size:15px; display:none; z-index:20; box-shadow:0 8px 24px rgba(0,0,0,.2); max-width:calc(100% - 32px); }
+
+  /* ── 휴대폰 ── */
+  @media (max-width:760px) {
+    body { font-size:16.5px; }
+    .top-in { padding:12px 16px; }
+    .brand .wm small { display:none; }
+    .who span.mail { max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    main { padding:0 16px 120px; }
+    .hero-in { padding:40px 16px 96px; }
+    .hero h1 { font-size:31px; }
+    .hero p.lead { font-size:16px; }
+    .hero .cta .btn, .dday { width:100%; justify-content:center; }
+    .hero-bg::after { background:linear-gradient(180deg, rgba(11,31,58,.78) 0%, rgba(11,31,58,.95) 70%); }
+    .hero-deco { display:none; }
+    .infos { grid-template-columns:1fr 1fr; margin-top:-56px; }
+    .info { padding:16px; }
+    .info:nth-child(2) { border-right:0; }
+    .info:nth-child(-n+2) { border-bottom:1px solid var(--line); }
+    .sec-head h2 { font-size:24px; }
+    .app-row.head { display:none; }
+    .app-row { grid-template-columns:1fr auto; gap:4px 12px; padding:16px; }
+    .app-row .k { display:inline; color:var(--muted); font-size:13.5px; margin-right:6px; }
+    .app-row .c-course { grid-column:1 / -1; order:-1; font-size:17px; }
+    .app-row .c-date { grid-column:1 / -1; font-size:14px; }
+    .app-row .acts { grid-column:1 / -1; justify-content:stretch; margin-top:6px; }
+    .app-row .acts .btn { flex:1; }
+    .process { grid-template-columns:1fr; }
+    .process > div, .process > div + div { padding:20px 0 6px; border-left:0; border-top:1px solid var(--line); }
+    .stepper { display:none; }
+    .stepper-m { display:block; background:#fff; border:1px solid var(--line); border-radius:var(--r); padding:14px 16px; margin-bottom:14px; }
+    .stepper-m .t { display:flex; align-items:center; gap:10px; font-size:15.5px; }
+    .stepper-m .t b { color:var(--navy); }
+    .stepper-m .t .ic { width:34px; height:34px; border-radius:50%; background:var(--navy); color:#fff; display:flex; align-items:center; justify-content:center; }
+    .stepper-m .t .ic svg.i { width:17px; height:17px; }
+    .stepper-m .bar { height:6px; background:#E8ECF2; border-radius:99px; margin-top:12px; overflow:hidden; }
+    .stepper-m .bar i { display:block; height:100%; background:var(--navy); border-radius:99px; }
+    .form-card { padding:24px 18px 0; }
+    .step-head h2 { font-size:23px; }
+    .grid, .grid3, .flow { grid-template-columns:1fr; gap:0; }
+    .flow .field + .field::before { content:"↓"; position:static; display:block; text-align:center; margin:-8px 0 6px; }
+    .kv th, .kv td { display:block; width:100%; }
+    .kv th { border-bottom:0; padding-bottom:4px; }
+    .kv td { border-top:0; padding-top:2px; }
+    .eval-row.head { display:none; }
+    .eval-row { grid-template-columns:1fr 96px; }
+    .eval-row .k { display:block; font-size:13px; color:var(--muted); margin-bottom:2px; }
+    .eval-row .c-desc { grid-column:1 / -1; }
+    .eval-row .c-del { grid-column:1 / -1; text-align:right; }
+    .navbar { margin:28px -18px 0; padding:10px 14px calc(10px + env(safe-area-inset-bottom)); }
+    .navbar .btn { padding:0 14px; }
+    .navbar .r { flex:1; }
+    .navbar .r .btn.primary { flex:1; }
+    .saved { display:none; }
+    .done { padding:32px 20px; margin-top:20px; }
+    .done .art { width:140px; height:140px; }
+    .receipt .rid { font-size:24px; }
+    .toast { bottom:110px; }
+    details.wk summary { flex-wrap:wrap; row-gap:4px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <button class="brand" id="brand" type="button" onclick="goHome()" aria-label="HY FLIP 첫 화면으로"></button>
+    <div class="who" id="hdrWho"></div>
+  </div>
+</header>
+<main id="app"><div class="loading"><div class="spin"></div>불러오는 중입니다…</div></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ───────────────────────────────────────────────────────────
+ * 이미지 넣는 곳
+ * - 디자인/이미지 폴더의 그림을 Claude가 작게 줄여(WebP) 아래 따옴표 안에 넣습니다.
+ *   형식: 'data:image/webp;base64,....'
+ * - 비어 있으면 이미지 없이도 화면이 깔끔하게 보이도록 대체 디자인이 나옵니다.
+ * ─────────────────────────────────────────────────────────── */
+const IMG = {
+  symbol: '',   // HY FLIP 심볼 (헤더)
+  hero: '',     // 첫 화면 큰 사진
+  done: '',     // 제출 완료 이미지
+  empty: ''     // 빈 목록 이미지
+};
+
+const STEPS = ['안내·동의', '기본정보', '교과목 개요', '운영 전략', '주차별 설계', '확인·제출'];
+const STEP_INFO = [
+  ['사업 안내와 동의', '사업 내용과 준수사항을 확인하고 동의해 주세요.'],
+  ['기본정보', '개설과목을 검색해 고르면 과목 정보가 자동으로 채워집니다.'],
+  ['교과목 개요', '교과목의 목적과 특징, 기대효과를 적어 주세요.'],
+  ['플립러닝 단계별 교수·학습 방법 및 평가', 'Pre-class · In-class · Post-class 단계별 방법과 평가 비율을 적어 주세요.'],
+  ['주차별 학습 설계', '주차를 눌러 펼친 뒤 유형을 고르고 학습주제를 적어 주세요. 기본은 8·16주차 시험, 나머지는 영상입니다.'],
+  ['확인 및 제출', '입력한 내용을 확인한 뒤 제출해 주세요.']
+];
+const CREDIT_PLANS = ['2학점(온1+오1)', '3학점(온1.5+오1.5)', '3학점(온1+오2)', '4학점(온2+오2)'];
+const STATUS_CLASS = { '접수': 's-recv', '심의중': 's-review', '보완요청': 's-fix', '선정': 's-pass', '미선정': 's-fail' };
+// 주차 유형(v1.0.3): 영상(플립) / 오프라인 / 시험 / 없음(운영 안 함). 영상 개발 주차 수는 유형으로 자동 계산합니다.
+const WEEK_TYPES = ['영상', '오프라인', '시험', '없음'];
+const WEEK_LABEL = { '영상': '영상(플립)', '오프라인': '오프라인 수업', '시험': '시험·평가', '없음': '운영 안 함' };
+function weekType(w, i) { return (w && WEEK_TYPES.indexOf(w.type) > -1) ? w.type : ((i === 7 || i === 15) ? '시험' : '영상'); }
+function videoCount(d) { return (d.weeks || []).filter((w, i) => weekType(w, i) === '영상').length; }
+function needsTopic(w, i) { const t = weekType(w, i); return t === '영상' || t === '오프라인'; }
+let INIT = null;
+const S = { view: 'home', step: 0, id: null, data: null, editable: true, submitted: false, busy: false, errors: [], invalidStep: -1, posOther: false, flash: null, savedAt: '' };
+
+/* ---------- 아이콘 (코드로 그린 선 아이콘) ---------- */
+const ICON = {
+  consent: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="m9 14 2 2 4-4"/>',
+  basic: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.6-1.4 1.7-2 3-2s2.4.6 3 2"/><path d="M14.5 10h4M14.5 13h3"/>',
+  overview: '<path d="M2.5 5.5C5 4.2 8 4.3 12 6c4-1.7 7-1.8 9.5-.5V19c-2.5-1.3-5.5-1.2-9.5.5-4-1.7-7-1.8-9.5-.5z"/><path d="M12 6v13.5"/>',
+  strategy: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><path d="M20 12a8 8 0 0 1-13.7 5.6L4 15"/><path d="M4 20v-5h5"/>',
+  weeks: '<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2"/>',
+  submit: '<path d="M21.5 2.5 10.5 13.5"/><path d="M21.5 2.5 14.5 21.5l-4-8-8-4z"/>',
+  check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+  calendar: '<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  film: '<rect x="3" y="5" width="13" height="14" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',
+  phone: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/>',
+  arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  left: '<path d="M15 6l-6 6 6 6"/>',
+  pdf: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5"/>'
+};
+const STEP_ICONS = ['consent', 'basic', 'overview', 'strategy', 'weeks', 'submit'];
+function ic(name) { return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[name]}</svg>`; }
+
+/* ---------- 유틸 ---------- */
+function esc(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+function get(obj, path) { return path.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj); }
+function set(obj, path, val) {
+  const ks = path.split('.'); let o = obj;
+  for (let i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null) o[ks[i]] = isNaN(ks[i + 1]) ? {} : []; o = o[ks[i]]; }
+  o[ks[ks.length - 1]] = val;
+}
+function toast(msg) { const t = document.getElementById('toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', 2600); }
+function call(fn, ...args) {
+  return new Promise((res, rej) => google.script.run.withSuccessHandler(res).withFailureHandler(err => rej(err))[fn](...args));
+}
+function dis() { return S.editable ? '' : 'disabled'; }
+function inp(path, opt = {}) {
+  const v = get(S.data, path);
+  const type = opt.type || 'text';
+  return `<input type="${type}" data-p="${path}" value="${esc(v)}" ${opt.ph ? `placeholder="${esc(opt.ph)}"` : ''} ${opt.min != null ? `min="${opt.min}"` : ''} ${opt.aria ? `aria-label="${esc(opt.aria)}"` : ''} ${dis()}>`;
+}
+function area(path, ph, count) {
+  const v = get(S.data, path) || '';
+  return `<textarea data-p="${path}" ${ph ? `placeholder="${esc(ph)}"` : ''} ${dis()}>${esc(v)}</textarea>${count ? `<div class="count">${String(v).length.toLocaleString()}자</div>` : ''}`;
+}
+function sel(path, options) {
+  const v = get(S.data, path) || '';
+  return `<select data-p="${path}" ${dis()}><option value="">선택</option>${options.map(o => `<option ${o === v ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+}
+function field(title, html, req, hint) {
+  return `<div class="field"><label class="lb">${title}${req ? '<span class="req" aria-label="필수">*</span>' : ''}</label>${html}${hint ? `<div class="hint">${hint}</div>` : ''}</div>`;
+}
+/** 받침에 따라 을/를을 붙입니다 (예: 직위를, 학수번호를, 소속을) */
+function eul(w) { const b = String(w).replace(/\([^)]*\)$/, ''), c = b.charCodeAt(b.length - 1); return w + (c >= 0xAC00 && c <= 0xD7A3 ? ((c - 0xAC00) % 28 ? '을' : '를') : '을(를)'); }
+function dday() {
+  const d = new Date(String(INIT.deadline || '').replace(' ', 'T') + ':00+09:00');
+  if (isNaN(d)) return '';
+  const n = Math.ceil((d - Date.now()) / 86400000);
+  return n > 0 ? 'D-' + n : n === 0 ? 'D-DAY' : '';
+}
+
+/** 담당자가 공문 신청서를 옮겨 둔 (미제출) 신청서: 제출 전까지 안내 */
+function importNote() {
+  const m = S.data && S.data.meta;
+  if (!m || !m.imported || S.submitted || !S.editable) return '';
+  return `<div class="notice imported" style="margin:0 0 18px"><b>담당자가 ${esc(m.imported)} 신청서 내용을 옮겨 두었습니다.</b><br>
+    내용을 확인해 고치시고, <b>개인정보 동의 · 개설과목 선택 · 개발구분 · 촬영방식</b>을 채운 뒤 제출해 주세요. 제출해야 접수됩니다.</div>`;
+}
+function blankData() {
+  const weeks = [];
+  for (let i = 1; i <= 16; i++) weeks.push({ no: i, type: (i === 8 || i === 16) ? '시험' : '영상', topic: i === 8 ? '중간고사' : i === 16 ? '기말고사' : '', pre: '', intro: '', deep: '', wrap1: '', wrap2: '', minutes: '' });
+  return {
+    consent: { required: false, optional: false, at: '' },
+    basic: { semester: INIT.semester, courseManual: false },
+    overview: {}, strategy: { evalItems: INIT.evalDefault.map(x => ({ name: x.name, pct: x.pct, desc: '' })) },
+    weeks: weeks
+  };
+}
+
+/* ---------- 시작 ---------- */
+document.getElementById('brand').innerHTML =
+  (IMG.symbol ? `<img src="${IMG.symbol}" alt="">` : '') + '<span class="wm">HY FLIP<small>한양 플립러닝 콘텐츠 개발 사업</small></span>';
+call('getInitData').then(d => {
+  INIT = d;
+  document.getElementById('hdrWho').innerHTML = `<span class="dot" aria-hidden="true"></span><span class="mail">${esc(d.email)}</span>`;
+  render();
+}).catch(e => { document.getElementById('app').innerHTML = `<div class="card notice warn" style="margin-top:32px">${esc(e.message || e)}</div>`; });
+
+function render() {
+  const app = document.getElementById('app');
+  if (document.body) document.body.classList.toggle('is-home', S.view === 'home');
+  if (S.view === 'home') { app.innerHTML = homeView(); return; }
+  if (S.view === 'done') { app.innerHTML = doneView(); return; }
+  const n = S.step;
+  const stepBar = `<ol class="stepper" aria-label="작성 단계">${STEPS.map((s, i) => `<li class="${i === n ? 'on' : i < n ? 'done' : ''}" ${i === n ? 'aria-current="step"' : ''}>
+      <span class="ic">${ic(i < n ? 'check' : STEP_ICONS[i])}</span><span><small>STEP 0${i + 1}</small>${s}</span></li>`).join('')}</ol>
+    <div class="stepper-m"><div class="t"><span class="ic">${ic(STEP_ICONS[n])}</span><span><b>${n + 1} / 6</b> · ${STEPS[n]}</span></div>
+      <div class="bar"><i style="width:${Math.round((n + 1) / 6 * 100)}%"></i></div></div>`;
+  const views = [step0, step1, step2, step3, step4, step5];
+  const ro = S.editable ? '' : `<div class="notice warn" style="margin-bottom:14px">현재 수정할 수 없는 상태입니다. 내용 확인만 가능합니다.</div>`;
+  const errs = S.errors.length ? `<div class="errbox" role="alert" id="errTop"><b>아래 항목을 확인해 주세요.</b><ul>${S.errors.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+  app.innerHTML = `<button class="back" type="button" onclick="goHome()">${ic('left')} 내 신청서 목록</button>` + stepBar + ro +
+    `<section class="card form-card"><div class="step-head"><div class="eyebrow">STEP 0${n + 1} <span>/ 06</span></div>
+       <h2>${STEP_INFO[n][0]}</h2><p>${STEP_INFO[n][1]}</p></div>${importNote()}${errs}${views[n]()}${navButtons()}</section>`;
+  bind();
+  markInvalid();
+  if (S.flash) { S.flash.forEach(p => { const el = document.querySelector(`[data-p="${p}"]`); if (el) el.classList.add('flash'); }); S.flash = null; }
+}
+
+/* ---------- 첫 화면 ---------- */
+function homeView() {
+  const dd = dday();
+  const heroBg = IMG.hero ? `<div class="hero-bg" style="background-image:url('${IMG.hero}')"></div>`
+    : `<div class="hero-deco" aria-hidden="true"><svg viewBox="0 0 24 24">${ICON.strategy}<circle cx="12" cy="12" r="11"/><circle cx="12" cy="12" r="5.5"/></svg></div>`;
+  const rows = INIT.apps.map(a => {
+    const tmp = a.id.indexOf('TMP-') === 0;
+    return `<div class="app-row">
+      <div class="c-id"><span class="k">접수번호</span>${tmp ? '<span class="muted">(미제출)</span>' : `<span class="rid">${esc(a.id)}</span>`}</div>
+      <div class="c-course course">${esc(a.course || '(과목 미입력)')}</div>
+      <div class="c-status"><span class="badge ${STATUS_CLASS[a.status] || ''}">${esc(a.status)}</span></div>
+      <div class="c-date"><span class="k">저장</span>${esc(a.savedAt)}</div>
+      <div class="acts">${a.pdf ? `<a class="btn" href="${esc(a.pdf)}" target="_blank" rel="noopener">${ic('pdf')} PDF</a>` : ''}
+        <button class="btn ${a.editable ? 'primary' : ''}" onclick="openApp('${esc(a.id)}')">${a.editable ? '열기·수정' : '보기'}</button></div>
+    </div>`;
+  }).join('');
+  const empty = `<div class="empty">${IMG.empty ? `<img src="${IMG.empty}" alt="">`
+      : `<div class="ill" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="14" y="10" width="36" height="46" rx="3"/><rect x="24" y="6" width="16" height="8" rx="2"/><path d="M22 26h20M22 34h20M22 42h12"/></svg></div>`}
+      <p>아직 작성한 신청서가 없습니다.</p></div>`;
+  return `<section class="hero">${heroBg}
+    <div class="hero-in">
+      <div class="eyebrow">${INIT.open ? '<span class="rec"></span> NOW RECRUITING' : 'HY FLIP'} · ${esc(INIT.semester)}</div>
+      <h1>${esc(INIT.semester)}학기<br>플립러닝 콘텐츠 개발 신청</h1>
+      <p class="lead">Smart-F · Smart-B 플립러닝 교과목 영상 콘텐츠 개발을 신청합니다. 작성 중 언제든 임시저장할 수 있고, 마감 전까지 제출한 신청서를 수정할 수 있습니다.</p>
+      <div class="cta">
+        <button class="btn light big" ${INIT.open ? '' : 'disabled'} onclick="newApp()">새 신청서 작성 ${ic('arrow')}</button>
+        ${INIT.open ? (dd ? `<span class="dday">마감까지 <b>${dd}</b></span>` : '') : `<span class="dday">지금은 신청기간이 아닙니다</span>`}
+      </div>
+    </div>
+  </section>
+  <div class="infos">
+    <div class="info"><div class="ic">${ic('calendar')}</div><div class="k">신청 기간</div><div class="v">${esc(INIT.start)}<br>~ ${esc(INIT.deadline)}</div></div>
+    <div class="info"><div class="ic">${ic('clock')}</div><div class="k">신청 마감</div><div class="v">${esc(INIT.deadline)}${dd ? ` (${dd})` : ''}</div></div>
+    <div class="info"><div class="ic">${ic('film')}</div><div class="k">개발 기간</div><div class="v">${esc(INIT.devPeriod)}</div></div>
+    <div class="info"><div class="ic">${ic('phone')}</div><div class="k">문의</div><div class="v">${esc(INIT.contact) || '-'}</div></div>
+  </div>
+  ${INIT.open ? '' : `<div class="notice warn" style="margin-top:20px">지금은 신청기간이 아닙니다(${esc(INIT.start)} ~ ${esc(INIT.deadline)}). 보완 요청을 받은 신청서만 수정할 수 있습니다.</div>`}
+
+  <section class="section">
+    <div class="sec-head"><div><div class="eyebrow">My Applications</div><h2>내 신청서</h2></div></div>
+    <div class="card apps">${INIT.apps.length ? `<div class="app-row head"><div>접수번호</div><div>과목명</div><div>상태</div><div>저장일시</div><div></div></div>${rows}` : empty}</div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><div><div class="eyebrow">Process</div><h2>신청 절차</h2></div></div>
+    <div class="process">
+      <div><div class="no">01</div><h3>온라인 작성·제출</h3><p>6단계로 신청서를 작성해 제출합니다. 제출하면 신청서 PDF가 만들어지고 접수 안내 메일이 발송됩니다.</p></div>
+      <div><div class="no">02</div><h3>서명 후 공문 제출</h3><p>PDF를 출력해 서명한 뒤, 소속 단과대학 RC 행정팀을 경유해 공문으로 제출합니다. 개인정보서약서는 따로 내지 않습니다.</p></div>
+      <div><div class="no">03</div><h3>심의·결과 안내</h3><p>심의 후 선정 결과를 메일로 안내합니다. 보완 요청을 받으면 보완기한까지 수정할 수 있습니다.</p></div>
+    </div>
+    <div class="contact">문의: ${esc(INIT.contact)}</div>
+  </section>`;
+}
+function newApp() { Object.assign(S, { view: 'form', step: 0, id: null, data: blankData(), editable: true, submitted: false, errors: [], invalidStep: -1, posOther: false, savedAt: '' }); render(); window.scrollTo(0, 0); }
+function openApp(id) {
+  document.getElementById('app').innerHTML = '<div class="loading"><div class="spin"></div>신청서를 불러오는 중…</div>';
+  call('loadApp', id).then(r => {
+    const base = blankData();
+    const d = Object.assign(base, r.data || {});
+    delete d.proxy; delete d.profEmail;   // v1.0 대리신청 흔적 제거 (v1.0.2부터 본인 신청만)
+    (d.weeks || []).forEach((w, i) => { if (w) w.type = weekType(w, i); });   // 유형 없는 예전 저장본: 8·16주차 시험, 나머지 영상
+    Object.assign(S, { view: 'form', step: r.submitted ? 0 : Math.min(r.step || 0, 5), id: r.id, data: d, editable: r.editable, submitted: r.submitted, errors: [], invalidStep: -1, posOther: false, savedAt: '' });
+    render(); window.scrollTo(0, 0);
+  }).catch(e => { toast(e.message || e); S.view = 'home'; render(); });
+}
+
+/* ---------- 단계별 화면 ---------- */
+function step0() {
+  return `<div class="notice"><b>개발기간</b> ${esc(INIT.devPeriod)}<br><b>제출 방법</b> 온라인 제출 후 출력한 신청서에 서명하여 소속 단과대학 RC 행정팀 경유 공문으로 제출</div>
+  <h3 class="sub">준수사항</h3>
+  <ol class="rules">
+    <li>온라인 선행학습 후 15주 이상 강의실 출석 수업을 진행하며, Smart-F는 동영상 ${INIT.minWeeks['Smart-F']}주차 이상, Smart-B는 ${INIT.minWeeks['Smart-B']}주차 이상(중간·기말 제외)과 학습활동(토론, 퀴즈, 학습정리, 키워드체크, 학습자료 등)을 제공합니다.</li>
+    <li>개발된 콘텐츠는 최소 2년 이상(4회 학기) 과목 개설을 권장하며, 수업운영(질의응답·시험·과제·채점 등)을 성실히 수행합니다.</li>
+    <li>최초 신규 개발 교수자는 수업설계, 교안작성, 동영상 개발 방법 컨설팅을 받기를 권고합니다.</li>
+    <li>기 개발 콘텐츠는 수정·편집·재촬영으로 보완할 수 있으며, 3년이 지난 콘텐츠는 전면 재개발을 권장합니다.</li>
+    <li>외부 제작 콘텐츠는 저작권·초상권에 위배되지 않는 범위에서 활용할 수 있으며, 이에 대한 책임은 콘텐츠 개발자에게 있습니다.</li>
+    <li>개발 완료된 콘텐츠의 저작권은 한양대학교에 귀속되며, 총장의 승인 없이 외부에 공개·유포할 수 없습니다.</li>
+  </ol>
+  <h3 class="sub">개인정보 수집·이용 동의</h3>
+  <table class="kv">
+    <tr><th>수집·이용 목적</th><td>플립러닝 콘텐츠 개발 신청 접수·선정, 개발 지원 안내, 셀프스튜디오 예약 관리, 개발 이력·재개발 대상 관리</td></tr>
+    <tr><th>수집 항목</th><td>필수: 성명, 소속, 직위, 이메일 / 선택: 휴대폰 번호</td></tr>
+    <tr><th>보유·이용 기간</th><td>개인정보(연락처·이메일)는 해당 학기 종료일로부터 2년, 개발 이력(학기·과목·개발구분·선정 결과)은 10년 보관 후 지체 없이 파기</td></tr>
+    <tr><th>동의 거부 권리</th><td>동의를 거부할 수 있으나, 필수 항목에 동의하지 않으면 신청이 접수되지 않습니다. 선택 항목은 동의하지 않아도 신청할 수 있습니다.</td></tr>
+  </table>
+  <div style="margin-top:16px">
+  <label class="check"><input type="checkbox" data-p="consent.required" ${S.data.consent.required ? 'checked' : ''} ${dis()}> <span><b>[필수]</b> 위 준수사항과 개인정보(필수 항목) 수집·이용에 동의합니다.</span></label>
+  <label class="check"><input type="checkbox" data-p="consent.optional" ${S.data.consent.optional ? 'checked' : ''} ${dis()}> <span>[선택] 휴대폰 번호 수집·이용에 동의합니다.</span></label>
+  </div>
+  <h3 class="sub">신청 계정</h3>
+  <div class="account"><span class="ic">${ic('user')}</span><div><b>${esc(INIT.email)}</b>
+    <div>책임교수님 본인 계정으로만 신청할 수 있습니다(대리신청 불가). 접수·선정 결과 메일과 신청서 PDF는 이 계정으로 갑니다. 본인 계정이 아니면 로그아웃 후 책임교수님 계정으로 다시 접속해 주세요.</div></div></div>`;
+}
+
+/* 기본정보(간소화): 과목은 검색해서 고르면 한 줄 요약으로 보여 주고, 목록에 없을 때만 직접 입력.
+   자동 계산·읽기 전용·중복 칸(이수학점=학점 구성, 영상 주차 수, 개발기간)과 선택 칸(전공구분·권장학년)은 받지 않습니다. */
+const COURSE_KEYS = ['courseCode', 'section', 'nameKo', 'nameEn', 'dept', 'grade', 'credits'];
+function step1() {
+  const b = S.data.basic;
+  const picked = !!String(b.courseCode || '').trim() && !b.courseManual;
+  const course = picked
+    ? `<div class="picked"><div><b>${esc(b.courseCode)}${b.section ? '-' + esc(b.section) : ''}</b> · ${esc(b.nameKo)}
+         <div class="muted">${esc(b.nameEn)} · ${esc(b.dept)}${b.credits ? ' · ' + esc(b.credits) + '학점' : ''}${b.grade ? ' · 권장 ' + esc(b.grade) + (/^\d+$/.test(String(b.grade)) ? '학년' : '') : ''}</div></div>
+         ${S.editable ? '<button class="btn-link" type="button" onclick="changeCourse()">다른 과목 선택</button>' : ''}</div>`
+    : `${S.editable && !b.courseManual ? `<div class="field"><div class="search">${ic('search')}<input type="text" id="q" placeholder="학수번호, 과목명 또는 담당교수 (2자 이상)" autocomplete="off" aria-label="개설과목 검색"></div>
+         <div class="results" id="qres" style="display:none" role="listbox"></div></div>` : ''}
+       ${S.editable ? `<label class="check"><input type="checkbox" data-p="basic.courseManual" ${b.courseManual ? 'checked' : ''}> <span>목록에 과목이 없어 직접 입력합니다</span></label>` : ''}
+       ${b.courseManual ? `<div class="grid">${field('학수번호', inp('basic.courseCode'), true)}${field('분반', inp('basic.section'))}
+         ${field('과목명(한글)', inp('basic.nameKo'), true)}${field('과목명(영문)', inp('basic.nameEn'), true)}${field('개설학과', inp('basic.dept'), true)}</div>
+         <div class="hint" style="margin-top:-8px">직접 입력한 과목은 담당자가 확인합니다.</div>` : ''}`;
+  return `<h3 class="sub">교과목</h3>${course}
+  <h3 class="sub">개발 책임자</h3>
+  <div class="grid3">${field('성명', inp('basic.prof'), true)}${field('직위', positionField(b), true)}${field('소속', inp('basic.org', { ph: '단과대학·학과' }), true,
+      picked && b.org && b.org === b.dept ? '과목 개설학과로 채웠습니다. 다르면 고쳐 주세요.' : '')}</div>
+  ${S.data.consent.optional ? field('휴대폰(선택)', inp('basic.phone', { ph: '010-0000-0000' })) : ''}
+  <h3 class="sub">개발 조건</h3>
+  <div class="grid">
+    ${field('수업유형', sel('basic.classType', ['Smart-F', 'Smart-B']), true, 'Smart-F 영상 ' + INIT.minWeeks['Smart-F'] + '주 이상 · Smart-B ' + INIT.minWeeks['Smart-B'] + '주 이상')}
+    ${field('학점 구성', sel('basic.creditPlan', CREDIT_PLANS), true)}
+    ${field('개발구분', sel('basic.devType', ['신규', '수정·보완', '재개발']), true)}
+    ${field('촬영방식', sel('basic.shootType', ['셀프스튜디오', '연구실', '기타']), true)}
+  </div>
+  ${b.shootType === '셀프스튜디오' ? shootWishField(b) : ''}`;
+}
+/* 희망 촬영 시기(선택): 셀프스튜디오를 고르면 개발기간을 상순·중순·하순으로 나눈 칸과 요일·시간 메모 한 줄.
+   선정되면 예약 모듈 '선정교수' 비고로 넘어가 담당자가 일정을 미리 조율할 때 씁니다. */
+function shootWishField(b) {
+  const picked = b.shootPeriods || [];
+  const chips = (INIT.shootSlots || []).map(x => `<label class="chip${picked.indexOf(x) > -1 ? ' on' : ''}"><input type="checkbox" ${picked.indexOf(x) > -1 ? 'checked' : ''} ${dis()} onchange="toggleShootPeriod(this, ${esc(JSON.stringify(x))})"> ${esc(x)}</label>`).join('');
+  return `<div class="field wish"><label class="lb">희망 촬영 시기 <span class="opt">(선택)</span></label>
+    ${chips ? `<div class="chips" role="group" aria-label="희망 촬영 시기">${chips}</div>` : ''}
+    ${inp('basic.shootNote', { ph: '희망 요일·시간 (예: 화·목 오전)', aria: '희망 요일·시간' })}
+    <div class="hint">선정되면 셀프스튜디오를 8주 앞까지 우선 예약할 수 있습니다. 적어 주시면 일정 조율에 참고합니다.</div></div>`;
+}
+function toggleShootPeriod(el, v) {
+  const b = S.data.basic, list = (b.shootPeriods || []).filter(x => x !== v);
+  if (el.checked) list.push(v);
+  b.shootPeriods = (INIT.shootSlots || []).filter(x => list.indexOf(x) > -1);   // 달력 순서 유지
+  const box = el.closest && el.closest('.chip'); if (box) box.classList.toggle('on', el.checked);
+}
+function changeCourse() { COURSE_KEYS.forEach(k => { S.data.basic[k] = ''; }); S.data.basic.courseManual = false; liveErrors(); render(); }
+
+/* 직위: 목록에서 고르고, 목록에 없으면 "기타"를 골라 직접 적습니다.
+   저장 값은 basic.position 글자 하나(서버·시트·PDF는 그대로). 목록에 없는 예전 값은 "기타"로 보여 줍니다. */
+const POSITIONS = ['교수', '부교수', '조교수', '강의교수', '겸임교수', '초빙교수'];
+const POS_OTHER = '기타(직접 입력)';
+function positionField(b) {
+  const v = String(b.position || '').trim();
+  const other = S.posOther || (!!v && POSITIONS.indexOf(v) < 0);
+  const cur = other ? POS_OTHER : v;
+  return `<select id="posSel" aria-label="직위" onchange="pickPosition(this.value)" ${dis()}><option value="">선택</option>${POSITIONS.concat(POS_OTHER).map(o => `<option ${o === cur ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`
+    + (other ? `<div style="margin-top:8px">${inp('basic.position', { ph: '직위를 적어 주세요', aria: '직위 직접 입력' })}</div>` : '');
+}
+function pickPosition(v) {
+  if (v === POS_OTHER) { S.posOther = true; S.data.basic.position = ''; }
+  else { S.posOther = false; S.data.basic.position = v; }
+  liveErrors(); render();
+  if (S.posOther && document.querySelector) { const t = document.querySelector('[data-p="basic.position"]'); if (t && t.focus) t.focus(); }
+}
+
+function step2() {
+  return `${field('1. 교육목적 및 필요성', area('overview.purpose', '교과목의 교육 목적 및 필요성을 기술해 주세요.', true), true)}
+  ${field('2. 교과목의 특징 및 장점', area('overview.features', '특징과 장점을 구체적으로 기술하고, 학문 융복합 학습의 특징이 있으면 함께 적어 주세요.', true), true)}
+  ${field('3. 기대효과', area('overview.effects', '플립러닝 교과목으로 개발·운영했을 때 예상되는 학습효과를 기술해 주세요.', true), true)}
+  <h3 class="sub">과목개요와 학습목표</h3>
+  ${field('과목개요(국문)', area('overview.summaryKo', '', true), true)}
+  ${field('과목개요(영문)', area('overview.summaryEn', '', true))}
+  ${field('학습목표', area('overview.goals', '', true), true)}`;
+}
+
+function step3() {
+  const items = S.data.strategy.evalItems || [];
+  const sum = items.reduce((a, x) => a + (Number(x.pct) || 0), 0);
+  return `<h3 class="sub">단계별 교수·학습 방법</h3>
+  <div class="flow">
+    ${field('<span class="phase">PRE-CLASS</span><br>수업 전 온라인 학습', area('strategy.pre', '영상 시청, 퀴즈 등 사전학습 방법'), true)}
+    ${field('<span class="phase">IN-CLASS</span><br>강의실 수업 활동', area('strategy.inClass', '토론, 문제해결, 협력학습 등'), true)}
+    ${field('<span class="phase">POST-CLASS</span><br>수업 후 정리·심화', area('strategy.post', '학습정리, 과제, 성찰 등'), true)}
+  </div>
+  <h3 class="sub">평가항목 및 반영비율</h3>
+  <div class="sumbar ${sum === 100 ? 'good' : ''}" id="sumBar"><div class="track"><i id="sumFill" style="width:${Math.min(sum, 100)}%"></i></div>
+    <span class="sum" id="evalSum">합계 ${sum}%</span></div>
+  <div class="hint" style="margin:0 0 12px">반영비율 합계가 100%가 되어야 다음 단계로 넘어갈 수 있습니다.</div>
+  <div class="eval">
+    <div class="eval-row head"><div>평가항목</div><div>비율(%)</div><div>평가 전략</div><div></div></div>
+    ${items.map((x, i) => `<div class="eval-row">
+      <div><span class="k">평가항목</span>${inp(`strategy.evalItems.${i}.name`, { aria: '평가항목 ' + (i + 1) })}</div>
+      <div><span class="k">비율(%)</span>${inp(`strategy.evalItems.${i}.pct`, { type: 'number', min: 0, aria: '반영비율 ' + (i + 1) })}</div>
+      <div class="c-desc"><span class="k">평가 전략</span>${inp(`strategy.evalItems.${i}.desc`, { aria: '평가 전략 ' + (i + 1) })}</div>
+      <div class="c-del">${S.editable ? `<button class="btn-link" onclick="delEval(${i})">삭제</button>` : ''}</div></div>`).join('')}
+  </div>
+  ${S.editable ? '<button class="btn" style="margin-top:10px" onclick="addEval()">+ 평가항목 추가</button>' : ''}
+  <div style="margin-top:24px">${field('평가항목별 평가기준', area('strategy.evalCriteria'))}</div>
+  <h3 class="sub">교재와 기타</h3>
+  <div class="grid">${field('강의교재', inp('strategy.textbook'))}${field('보조교재', inp('strategy.subTextbook'))}</div>
+  ${field('기타 (수업운영 시 필요한 지원, 멀티미디어 자료 활용 등)', area('strategy.etc'))}`;
+}
+function addEval() { S.data.strategy.evalItems.push({ name: '', pct: 0, desc: '' }); render(); }
+function delEval(i) { S.data.strategy.evalItems.splice(i, 1); render(); }
+
+function step4() {
+  const b = S.data.basic, minW = INIT.minWeeks[b.classType];
+  const need = S.data.weeks.filter((w, i) => needsTopic(w, i)).length;
+  const filled = S.data.weeks.filter((w, i) => needsTopic(w, i) && String(w.topic || '').trim()).length;
+  return `<div class="weeks-top"><span class="hint" style="margin:0">학습주제 ${filled} / ${need}주 입력 · 영상·오프라인 주차는 학습주제가 필수입니다.</span>
+    <span class="pill">영상 개발 주차: <b id="videoCount">${videoCount(S.data)}주</b>${minW ? ` (${esc(b.classType)} 최소 ${minW}주)` : ''}</span></div>
+  <div class="hint" style="margin:-6px 0 14px">시험 주차를 옮기거나(예: 7주차 중간고사) 15주로 운영하면 해당 주차의 유형을 바꿔 주세요.</div>
+  ${S.data.weeks.map((w, i) => {
+    const t = weekType(w, i), fixed = !needsTopic(w, i);
+    const has = String(w.topic || '').trim();
+    return `<details class="wk ${fixed ? 'fixed' : ''} ${has && !fixed ? 'filled' : ''}" ${!fixed && !has ? 'open' : ''}>
+      <summary>${fixed ? '' : '<span class="st" aria-hidden="true"></span>'}<span class="no">${i + 1}주차</span>
+        <span class="tp ${has || fixed ? '' : 'none'}">${esc(has ? w.topic : (fixed ? '' : '학습주제 미입력'))}</span><span class="tag">${esc(WEEK_LABEL[t])}</span></summary>
+      <div class="body">
+        ${field('주차 유형', `<select data-p="weeks.${i}.type" ${dis()}>${WEEK_TYPES.map(x => `<option value="${x}" ${x === t ? 'selected' : ''}>${esc(WEEK_LABEL[x])}</option>`).join('')}</select>`, true)}
+        ${fixed ? `${field('주제·안내 (선택)', inp(`weeks.${i}.topic`, { ph: t === '시험' ? '예: 중간고사, 기말과제 평가' : '' }), false,
+            (t === '시험' ? '시험·평가 주차입니다.' : '운영하지 않는 주차입니다.') + ' 필요하면 학습 소요시간이나 안내 사항만 적어 주세요.')}`
+          : field('학습주제', inp(`weeks.${i}.topic`), true)}
+        ${fixed ? '' : field('A. Pre-class: 학습 내용 및 퀴즈', area(`weeks.${i}.pre`))}
+        ${fixed ? '' : `<div class="grid">${field('B-④ 도입 (Pre-class 평가 내용 포함)', area(`weeks.${i}.intro`))}${field('B-⑤ 심화학습', area(`weeks.${i}.deep`))}
+        ${field('B-⑥ 마무리 1 (핵심 요약·다음 차시 안내)', area(`weeks.${i}.wrap1`))}${field('B-⑦ 마무리 2 (Post-class 학습활동 안내)', area(`weeks.${i}.wrap2`))}</div>`}
+        ${field('⑧ 학습 소요시간(분)', inp(`weeks.${i}.minutes`, { type: 'number', min: 0 }))}
+      </div></details>`;
+  }).join('')}`;
+}
+
+function step5() {
+  const b = S.data.basic, sum = (S.data.strategy.evalItems || []).reduce((a, x) => a + (Number(x.pct) || 0), 0);
+  const need = S.data.weeks.filter((w, i) => needsTopic(w, i));
+  const filled = need.filter(w => String(w.topic || '').trim()).length;
+  const checks = [0, 1, 2, 3, 4].map(s => {
+    const e = stepErrors(s);
+    return `<div class="chk-item ${e.length ? 'no' : 'ok'}"><span class="mk">${e.length ? '!' : ic('check')}</span>
+      <span><b>${s + 1}. ${STEPS[s]}</b> ${e.length ? `— ${e.length}개 항목 확인 필요` : '— 완료'}</span>
+      ${e.length && S.editable ? `<button class="btn-link" onclick="goStep(${s})">바로 가기</button>` : ''}</div>`;
+  }).join('');
+  return `<table class="kv">
+    <tr><th>과목</th><td>${esc(b.courseCode)} ${esc(b.section ? '(' + b.section + '분반)' : '')} ${esc(b.nameKo)} / ${esc(b.nameEn)}</td></tr>
+    <tr><th>책임자</th><td>${esc(b.prof)} · ${esc(b.org)} · ${esc(b.position)}</td></tr>
+    <tr><th>수업유형·학점</th><td>${esc(b.classType)} · ${esc(b.creditPlan)}</td></tr>
+    <tr><th>개발구분·영상 주차</th><td>${esc(b.devType)} · ${videoCount(S.data)}주</td></tr>
+    <tr><th>촬영방식</th><td>${esc(b.shootType)}${b.shootType === '셀프스튜디오' && ((b.shootPeriods || []).length || b.shootNote) ? ' · 희망 ' + esc([(b.shootPeriods || []).join(', '), b.shootNote].filter(Boolean).join(' / ')) : ''}</td></tr>
+    <tr><th>평가 비율 합계</th><td>${sum}%</td></tr>
+    <tr><th>주차별 학습주제</th><td>${filled} / ${need.length} 주차 입력</td></tr>
+    <tr><th>신청 계정</th><td>${esc(INIT.email)}</td></tr>
+  </table>
+  ${S.editable ? `<h3 class="sub">작성 상태 점검</h3><div class="chk-list">${checks}</div>` : ''}
+  <div id="errs"></div>
+  <div class="notice" style="margin-top:22px">제출하면 신청서 PDF가 만들어지고 접수 안내 메일이 발송됩니다. PDF를 출력해 서명한 뒤 RC 행정팀을 경유해 공문으로 제출해 주세요.</div>`;
+}
+
+function navButtons() {
+  const last = S.step === STEPS.length - 1;
+  return `<div class="navbar">
+    <div>${S.step > 0 ? `<button class="btn" onclick="go(-1)">${ic('left')} 이전</button>` : ''}</div>
+    <div class="r"><span class="saved" id="savedAt">${S.savedAt ? '저장됨 ' + esc(S.savedAt) : ''}</span>
+    ${S.editable ? '<button class="btn" onclick="save(true)">임시저장</button>' : ''}
+    ${last ? (S.editable ? `<button class="btn primary" onclick="submitApp()">${S.submitted ? '수정 내용 제출' : '제출'}</button>` : '')
+           : `<button class="btn primary" onclick="go(1)">다음 ${ic('arrow')}</button>`}</div></div>`;
+}
+
+/* ---------- 입력 바인딩 ---------- */
+function bind() {
+  document.querySelectorAll('[data-p]').forEach(el => {
+    el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => {
+      let v = el.type === 'checkbox' ? el.checked : el.value;
+      if (el.type === 'number') v = el.value === '' ? '' : Number(el.value);
+      set(S.data, el.dataset.p, v);
+      el.classList.remove('invalid');
+      const box = el.closest('.check'); if (box) box.classList.remove('invalid-box');
+      if (el.tagName === 'TEXTAREA' && el.nextElementSibling && el.nextElementSibling.classList.contains('count')) el.nextElementSibling.textContent = el.value.length.toLocaleString() + '자';
+      if (el.dataset.p.indexOf('.pct') > -1) updateSum();
+      liveErrors();
+      if (el.dataset.p === 'basic.classType' || el.dataset.p === 'basic.shootType' || el.dataset.p === 'basic.courseManual' || /^weeks\.\d+\.type$/.test(el.dataset.p)) render();
+    });
+  });
+  const q = document.getElementById('q');
+  if (q) q.addEventListener('input', () => {
+    clearTimeout(q._h);
+    q._h = setTimeout(() => {
+      const box = document.getElementById('qres');
+      if (q.value.trim().length < 2) { box.style.display = 'none'; return; }
+      call('searchCourses', q.value).then(list => {
+        box.style.display = 'block';
+        box.innerHTML = list.length ? list.map((c, i) => `<div data-i="${i}" tabindex="0" role="option"><b>${esc(c.courseCode)}-${esc(c.section)}</b> · ${esc(c.nameKo)} · ${esc(c.dept)} · ${esc(c.prof)}</div>`).join('')
+                                    : '<div>검색 결과가 없습니다. 목록에 없으면 아래 “직접 입력”을 체크하세요.</div>';
+        box.querySelectorAll('[data-i]').forEach(d => {
+          d.onclick = () => pickCourse(list[d.dataset.i]);
+          d.onkeydown = ev => { if (ev.key === 'Enter') pickCourse(list[d.dataset.i]); };
+        });
+      }).catch(e => toast(e.message || e));
+    }, 350);
+  });
+}
+function updateSum() {
+  const sum = (S.data.strategy.evalItems || []).reduce((a, x) => a + (Number(x.pct) || 0), 0);
+  const el = document.getElementById('evalSum');
+  if (el) el.textContent = '합계 ' + sum + '%';
+  const bar = document.getElementById('sumBar'), fill = document.getElementById('sumFill');
+  if (bar) bar.className = 'sumbar ' + (sum === 100 ? 'good' : '');
+  if (fill) fill.style.width = Math.min(sum, 100) + '%';
+}
+function pickCourse(c) {
+  Object.assign(S.data.basic, { courseCode: c.courseCode, section: c.section, nameKo: c.nameKo, nameEn: c.nameEn, dept: c.dept, grade: c.grade, credits: c.credits, courseManual: false });
+  const flash = [];
+  if (!S.data.basic.prof) { S.data.basic.prof = c.prof; flash.push('basic.prof'); }
+  if (!S.data.basic.org && c.dept) { S.data.basic.org = c.dept; flash.push('basic.org'); }   // 소속은 개설학과로 미리 채우고 고칠 수 있게
+  S.flash = flash;
+  liveErrors(); render(); toast('과목 정보를 채웠습니다.');
+}
+
+/* ---------- 단계 점검 ---------- */
+const TXT_REQ = {
+  2: [['purpose', '교육목적 및 필요성'], ['features', '교과목의 특징 및 장점'], ['effects', '기대효과'], ['summaryKo', '과목개요(국문)'], ['goals', '학습목표']],
+  3: [['pre', 'Pre-class'], ['inClass', 'In-class'], ['post', 'Post-class']]
+};
+function stepErrors(step) {
+  const d = S.data, b = d.basic, e = [];
+  if (step === 0) {
+    if (!d.consent.required) e.push('필수 동의에 체크해 주세요.');
+  }
+  if (step === 1) {
+    const courseF = [['courseCode', '학수번호'], ['nameKo', '과목명(한글)'], ['nameEn', '과목명(영문)'], ['dept', '개설학과']];
+    if (b.courseManual) courseF.forEach(f => { if (!String(b[f[0]] || '').trim()) e.push(eul(f[1]) + ' 입력해 주세요.'); });
+    else if (courseF.some(f => !String(b[f[0]] || '').trim())) e.push('개설과목을 검색해 고르거나, 목록에 없으면 “직접 입력”을 체크해 주세요.');
+    [['prof', '성명'], ['position', '직위'], ['org', '소속'],
+     ['classType', '수업유형'], ['creditPlan', '학점 구성'], ['devType', '개발구분'], ['shootType', '촬영방식']].forEach(f => { if (!String(b[f[0]] || '').trim()) e.push(eul(f[1]) + ' 입력해 주세요.'); });
+  }
+  if (step === 2) TXT_REQ[2].forEach(f => { if (!String(d.overview[f[0]] || '').trim()) e.push(eul(f[1]) + ' 입력해 주세요.'); });
+  if (step === 4) {
+    d.weeks.forEach((w, i) => { if (needsTopic(w, i) && !String(w.topic || '').trim()) e.push((i + 1) + '주차 학습주제를 입력해 주세요.'); });
+    const minW = INIT.minWeeks[b.classType], vc = videoCount(d);
+    if (minW && vc < minW) e.push(`${b.classType}는 영상 개발 주차가 ${minW}주 이상이어야 합니다(현재 ${vc}주). 주차 유형을 확인해 주세요.`);
+  }
+  if (step === 3) {
+    TXT_REQ[3].forEach(f => { if (!String(d.strategy[f[0]] || '').trim()) e.push(f[1] + ' 방법을 입력해 주세요.'); });
+    const sum = (d.strategy.evalItems || []).reduce((a, x) => a + (Number(x.pct) || 0), 0);
+    if (sum !== 100) e.push('평가 비율 합계를 100%로 맞춰 주세요(현재 ' + sum + '%).');
+  }
+  return e;
+}
+/** 오류가 난 단계에서 비어 있는 필수 칸을 빨갛게 표시 */
+function reqPaths(step) {
+  if (step === 0) return ['consent.required'];
+  if (step === 1) return (S.data.basic.courseManual ? ['courseCode', 'nameKo', 'nameEn', 'dept'] : []).concat(['prof', 'position', 'org', 'classType', 'creditPlan', 'devType', 'shootType']).map(k => 'basic.' + k);
+  if (step === 2) return TXT_REQ[2].map(f => 'overview.' + f[0]);
+  if (step === 3) return TXT_REQ[3].map(f => 'strategy.' + f[0]);
+  if (step === 4) return S.data.weeks.map((w, i) => needsTopic(w, i) ? `weeks.${i}.topic` : null).filter(Boolean);
+  return [];
+}
+function markInvalid() {
+  if (S.invalidStep !== S.step || !document.querySelector) return;
+  reqPaths(S.step).forEach(p => {
+    const el = document.querySelector(`[data-p="${p}"]`) || (p === 'basic.position' ? document.getElementById('posSel') : null);
+    if (!el) return;
+    const v = get(S.data, p);
+    const bad = el.type === 'checkbox' ? !v : !String(v == null ? '' : v).trim();
+    if (!bad) return;
+    if (el.type === 'checkbox') el.closest('.check').classList.add('invalid-box'); else el.classList.add('invalid');
+  });
+}
+/** 안내 상자를 띄운 뒤에는 입력할 때마다 다시 점검해, 채운 항목은 바로 지우고 다 채우면 상자도 없앱니다. */
+function liveErrors() {
+  if (S.invalidStep !== S.step || !S.errors.length) return;
+  S.errors = stepErrors(S.step);
+  const top = document.getElementById && document.getElementById('errTop');
+  if (!top) return;
+  if (!S.errors.length) { if (top.remove) top.remove(); else top.style.display = 'none'; return; }
+  const ul = top.querySelector && top.querySelector('ul');
+  if (ul) ul.innerHTML = S.errors.map(x => `<li>${esc(x)}</li>`).join('');
+}
+function showErrors(step, e) {
+  S.step = step; S.errors = e; S.invalidStep = step;
+  render();
+  const top = document.getElementById('errTop');
+  if (top && top.scrollIntoView) top.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function go(delta) {
+  if (delta > 0 && S.editable) {
+    const e = stepErrors(S.step);
+    if (e.length) { showErrors(S.step, e); return; }
+    save(false);
+  }
+  S.errors = []; S.invalidStep = -1;
+  S.step = Math.max(0, Math.min(STEPS.length - 1, S.step + delta));
+  render(); window.scrollTo(0, 0);
+}
+function goStep(s) { S.errors = []; S.invalidStep = -1; S.step = s; render(); window.scrollTo(0, 0); }
+function goHome() {
+  if (!INIT) return;
+  const leave = () => call('getInitData').then(d => { INIT = d; S.view = 'home'; render(); window.scrollTo(0, 0); });
+  if (S.view === 'form' && S.editable && S.data && S.data.consent.required) save(false).then(leave); else leave();
+}
+
+/* ---------- 저장·제출 ---------- */
+// 저장 요청을 한 줄로 세웁니다. 앞 저장이 끝나 S.id(TMP-…)를 받은 뒤에 다음 저장이 나가므로
+// 응답 전에 '다음'·'임시저장'을 연달아 눌러도 임시저장 행이 중복으로 생기지 않습니다.
+let saveQueue = Promise.resolve();
+function save(showToast) {
+  if (!S.editable || !S.data.consent.required) {
+    if (showToast) toast('필수 동의 후 저장할 수 있습니다.');
+    return saveQueue;
+  }
+  const step = S.step, data = S.data;
+  const run = () => {
+    if (S.data !== data) return;          // 그사이 다른 신청서를 열었으면 건너뜀
+    return call('saveDraft', { id: S.id, step: step, data: data })
+      .then(r => {
+        if (S.data === data) { S.id = r.id; S.savedAt = String(r.savedAt).slice(-5); const el = document.getElementById('savedAt'); if (el) el.textContent = '저장됨 ' + S.savedAt; }
+        if (showToast) toast('임시저장했습니다 (' + r.savedAt + ')');
+      })
+      .catch(e => toast('저장 실패: ' + (e.message || e)));
+  };
+  saveQueue = saveQueue.then(run, run);
+  return saveQueue;
+}
+function submitApp() {
+  if (S.busy) return;
+  for (let s = 0; s < 5; s++) { const e = stepErrors(s); if (e.length) { showErrors(s, e); return; } }
+  if (!confirm(S.submitted ? '수정한 내용으로 다시 제출할까요? 신청서 PDF가 새로 만들어집니다.' : '제출할까요?')) return;
+  S.busy = true;
+  const ev = (typeof event !== 'undefined' && event) || window.event;
+  const btn = ev && ev.target ? ((ev.target.closest && ev.target.closest('button')) || ev.target) : null;
+  const label = btn ? btn.innerHTML : '', labelText = btn ? btn.textContent : '';
+  const reset = () => { S.busy = false; if (btn) { btn.disabled = false; if (label) btn.innerHTML = label; else btn.textContent = labelText; } };
+  if (btn) { btn.disabled = true; btn.textContent = '제출 중… (PDF 생성)'; }
+  // 진행 중인 임시저장이 끝나 S.id가 정해진 뒤에 제출합니다.
+  saveQueue.then(() => call('submitApp', { id: S.id, data: S.data })).then(r => {
+    if (!r.ok) {
+      reset();
+      const box = document.getElementById('errs');
+      box.innerHTML = `<div class="errbox" style="margin-top:20px" role="alert"><b>아래 항목을 확인해 주세요.</b><ul>${r.errors.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+      if (box.scrollIntoView) box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    S.busy = false;
+    S.result = r; S.id = r.id; S.view = 'done'; render(); window.scrollTo(0, 0);
+  }).catch(e => { reset(); alert('제출 중 오류가 발생했습니다.\n' + (e.message || e)); });
+}
+function doneView() {
+  const r = S.result;
+  return `<section class="card done">
+    <div class="art">${IMG.done ? `<img src="${IMG.done}" alt="">` : `<div class="ok">${ic('check')}</div>`}</div>
+    <div class="eyebrow">${r.isNew ? 'Submitted' : 'Updated'}</div>
+    <h2>${r.isNew ? '신청이 접수되었습니다' : '수정 내용이 반영되었습니다'}</h2>
+    <p class="muted" style="margin:0">${r.isNew ? '접수 안내 메일을 보냈습니다.' : '신청서 PDF가 새로 만들어졌습니다.'}</p>
+    <div class="receipt"><small>접수번호</small><span class="rid">${esc(r.id)}</span></div>
+    <div class="next">
+      <div><span class="n">01</span><span><a href="${esc(r.pdf)}" target="_blank" rel="noopener"><b>신청서 PDF 열기</b></a> → 출력 후 서명해 주세요.</span></div>
+      <div><span class="n">02</span><span>서명한 신청서 1부를 소속 단과대학 RC 행정팀을 경유해 그룹웨어 공문으로 제출해 주세요(수신: 교육혁신처 에듀테크혁신팀). 개인정보 수집·이용 동의는 이 화면에서 받았으므로 <b>개인정보서약서는 따로 내지 않습니다.</b> 동의 내역(동의 일시 포함)은 신청서 PDF 마지막 쪽에 들어 있습니다.</span></div>
+      <div><span class="n">03</span><span>마감(${esc(INIT.deadline)}) 전까지 이 페이지에서 내용을 수정할 수 있습니다.</span></div>
+    </div>
+    <button class="btn primary big" onclick="goHome()">내 신청서 목록</button>
+  </section>`;
+}
+</script>
+</body>
+</html>
