@@ -426,6 +426,13 @@ function dday() {
   return n > 0 ? 'D-' + n : n === 0 ? 'D-DAY' : '';
 }
 
+/** 담당자가 공문 신청서를 옮겨 둔 (미제출) 신청서: 제출 전까지 안내 */
+function importNote() {
+  const m = S.data && S.data.meta;
+  if (!m || !m.imported || S.submitted || !S.editable) return '';
+  return `<div class="notice imported" style="margin:0 0 18px"><b>담당자가 ${esc(m.imported)} 신청서 내용을 옮겨 두었습니다.</b><br>
+    내용을 확인해 고치시고, <b>개인정보 동의 · 개설과목 선택 · 개발구분 · 촬영방식</b>을 채운 뒤 제출해 주세요. 제출해야 접수됩니다.</div>`;
+}
 function blankData() {
   const weeks = [];
   for (let i = 1; i <= 16; i++) weeks.push({ no: i, type: (i === 8 || i === 16) ? '시험' : '영상', topic: i === 8 ? '중간고사' : i === 16 ? '기말고사' : '', pre: '', intro: '', deep: '', wrap1: '', wrap2: '', minutes: '' });
@@ -461,7 +468,7 @@ function render() {
   const errs = S.errors.length ? `<div class="errbox" role="alert" id="errTop"><b>아래 항목을 확인해 주세요.</b><ul>${S.errors.map(x => `<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
   app.innerHTML = `<button class="back" type="button" onclick="goHome()">${ic('left')} 내 신청서 목록</button>` + stepBar + ro +
     `<section class="card form-card"><div class="step-head"><div class="eyebrow">STEP 0${n + 1} <span>/ 06</span></div>
-       <h2>${STEP_INFO[n][0]}</h2><p>${STEP_INFO[n][1]}</p></div>${errs}${views[n]()}${navButtons()}</section>`;
+       <h2>${STEP_INFO[n][0]}</h2><p>${STEP_INFO[n][1]}</p></div>${importNote()}${errs}${views[n]()}${navButtons()}</section>`;
   bind();
   markInvalid();
   if (S.flash) { S.flash.forEach(p => { const el = document.querySelector(`[data-p="${p}"]`); if (el) el.classList.add('flash'); }); S.flash = null; }

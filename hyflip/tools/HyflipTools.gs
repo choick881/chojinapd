@@ -12,6 +12,10 @@
  *   [실제 시트]    시트 이름에 '테스트'가 없어야 동작
  *     4) prepareRealSheet  실제 PDF 폴더·2027-1 실제 설정값·접수안내 문구 입력 + setup
  *
+ *   [어디서나]
+ *     5) importPaperApps   '공문가져오기' 탭(교수이메일 | 데이터(JSON) | 결과)의 공문 접수 신청서를
+ *                          그 교수님의 (미제출) 임시저장으로 만듦 → 교수님이 열어 확인·동의·제출
+ *
  * 이 파일은 scripts/build-tools.js가 tools/HyflipTools.template.gs와 비식별 샘플 4건으로 만듭니다. 직접 고치지 마세요.
  */
 
@@ -393,5 +397,82 @@ function prepareRealSheet() {
     ? '· 예약모듈시트ID: 선정 시 셀프스튜디오 예약 시트 선정교수 탭에 자동 등록'
     : "ℹ️ 설정 탭에 '예약모듈시트ID'(셀프스튜디오 예약 관리 시트 주소의 /d/ 와 /edit 사이)를 넣으면 선정 교수가 예약 모듈에 자동 등록됩니다. 비워 두면 지금처럼 손으로 복사합니다.");
   ht_log_(lines, '✅ 실제 시트 준비 끝. 다음: 배포 > 새 배포 > 웹 앱(실행: 나 / 액세스: 한양대학교 내 모든 사용자) → /exec 주소를 설정 탭 신청페이지URL에 넣기');
+  return lines.join('\n');
+}
+
+/* ───────────────────────── 공문 접수분 미리 채우기 ───────────────────────── */
+
+const HT_IMPORT_TAB = '공문가져오기';
+const HT_IMPORT_HEAD = ['교수이메일', '데이터(JSON)', '결과'];
+const ht_normName_ = function (s) { return String(s || '').replace(/\s+/g, ''); };
+
+/**
+ * 공문으로 받은 신청서를 교수님 '내 신청서'의 (미제출) 임시저장으로 만듭니다. 교수님 본인이 열어 동의·제출합니다.
+ * 1) 처음 실행하면 '공문가져오기' 탭을 만듭니다. 2) A열 교수 이메일, B열 데이터(JSON)를 붙여넣고 다시 실행
+ * C열 '결과'가 빈 줄만 처리합니다. 같은 교수·같은 과목이 이번 학기에 이미 있으면 건너뜁니다. 메일은 보내지 않습니다.
+ */
+function importPaperApps() {
+  const lines = [];
+  const ss = SpreadsheetApp.getActive();
+  let tab = ss.getSheetByName(HT_IMPORT_TAB);
+  if (!tab) {
+    tab = ss.insertSheet(HT_IMPORT_TAB);
+    tab.getRange(1, 1, 1, HT_IMPORT_HEAD.length).setValues([HT_IMPORT_HEAD]);
+    ht_log_(lines, "· '" + HT_IMPORT_TAB + "' 탭을 만들었습니다. A2에 교수 이메일, B2에 데이터(JSON)를 붙여넣고 다시 실행하세요.");
+    return lines.join('\n');
+  }
+  const th = headers_(tab);
+  HT_IMPORT_HEAD.forEach(function (h) { if (!th[h]) throw new Error("'" + HT_IMPORT_TAB + "' 탭 1행에 '" + h + "' 열이 없습니다."); });
+  const cfg = getConfig_();
+  const sem = String(cfg['모집학기'] || '');
+  const domain = String(cfg['허용도메인'] || '').trim().toLowerCase();
+  const detail = sh_(SHEET.DETAIL), dh = headers_(detail);
+  const existing = [];                                     // 이번 학기 [교수이메일, 과목명]
+  if (detail.getLastRow() >= 2) detail.getRange(2, 1, detail.getLastRow() - 1, detail.getLastColumn()).getValues().forEach(function (r) {
+    let d = {};
+    try { d = JSON.parse(r[dh['데이터(JSON)'] - 1] || '{}'); } catch (e) { d = {}; }
+    const b = d.basic || {};
+    if (b.semester && String(b.semester) !== sem) return;
+    existing.push({ email: appProf_(d, String(r[dh['이메일'] - 1] || '').toLowerCase()), name: ht_normName_(b.nameKo), id: String(r[dh['접수번호'] - 1] || '') });
+  });
+  let done = 0, skipped = 0, failed = 0;
+  for (let row = 2; row <= tab.getLastRow(); row++) {
+    const email = String(tab.getRange(row, th['교수이메일']).getValue() || '').trim().toLowerCase();
+    const raw = String(tab.getRange(row, th['데이터(JSON)']).getValue() || '').trim();
+    const resCell = tab.getRange(row, th['결과']);
+    if (!email && !raw) continue;
+    if (String(resCell.getValue() || '').trim()) continue;   // 이미 처리한 줄
+    const fail = function (msg) { resCell.setValue('❌ ' + msg); failed++; ht_log_(lines, '❌ ' + row + '행: ' + msg); };
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { fail('교수 이메일 형식이 아닙니다.'); continue; }
+    if (domain && email.split('@')[1] !== domain) { fail('학교 계정(@' + domain + ')이 아닙니다.'); continue; }
+    let data;
+    try { data = JSON.parse(raw); } catch (e) { fail('데이터(JSON)를 읽을 수 없습니다. 파일 내용을 처음부터 끝까지 그대로 붙여넣어 주세요.'); continue; }
+    if (!data || !data.basic || !Array.isArray(data.weeks)) { fail('신청서 데이터 형식이 아닙니다(basic·weeks 없음).'); continue; }
+    const name = ht_normName_(data.basic.nameKo);
+    const dup = existing.filter(function (x) { return x.email === email && x.name && x.name === name; })[0];
+    if (dup) { resCell.setValue('⏭️ 건너뜀: 이미 있음 ' + dup.id); skipped++; ht_log_(lines, '⏭️ ' + row + '행: 이미 있음 ' + dup.id); continue; }
+    // 교수님이 직접 해야 하는 것은 비워 둠: 동의(필수·선택), 휴대폰
+    data.basic.semester = sem;
+    data.basic.phone = '';
+    data.consent = { required: false, optional: false, at: '' };
+    delete data.proxy; delete data.profEmail;
+    data.meta = { imported: '공문 접수분', importedAt: fmt_(new Date()) };
+    const json = JSON.stringify(data);
+    if (json.length > 49000) { fail('내용이 너무 깁니다(약 5만 자 제한).'); continue; }
+    const id = 'TMP-' + Utilities.getUuid().slice(0, 8);
+    const out = [];
+    out[dh['접수번호'] - 1] = id;
+    out[dh['이메일'] - 1] = email;
+    out[dh['저장구분'] - 1] = '임시저장';
+    out[dh['저장일시'] - 1] = new Date();
+    out[dh['마지막단계'] - 1] = 0;
+    out[dh['데이터(JSON)'] - 1] = json;
+    detail.appendRow(fill_(out, detail.getLastColumn()));
+    existing.push({ email: email, name: name, id: id });
+    resCell.setValue('✅ 임시저장 ' + id + ' (' + fmt_(new Date()) + ') — 교수님 내 신청서에 (미제출)로 보임');
+    done++;
+    ht_log_(lines, '✅ ' + row + '행: ' + email + ' · ' + (data.basic.nameKo || '') + ' → ' + id);
+  }
+  ht_log_(lines, '끝: 만듦 ' + done + ' · 건너뜀 ' + skipped + ' · 실패 ' + failed + (done ? ' → 교수님께 "내 신청서에서 열어 확인·동의·제출" 안내 메일을 보내 주세요.' : ''));
   return lines.join('\n');
 }

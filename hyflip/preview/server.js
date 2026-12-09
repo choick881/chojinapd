@@ -61,7 +61,7 @@ function makeEnv(opts = {}) {
     ['2027-1', 'EDU2010', '02', '교육방법 및 교육공학', 'Teaching Methods and Educational Technology', '교육학과', 3, '2', '이교수']
   );
 
-  const env = load({ sheets, user: DEFAULT_USER });
+  const env = load({ sheets, user: DEFAULT_USER, extra: opts.extra || [] });   // extra: 같은 프로젝트에 붙여넣는 도구(예: tools/HyflipTools.gs)
 
   // PDF: 실제 GAS처럼 Pdf.html 템플릿을 평가하고, 변환 전 HTML을 가짜 드라이브 파일에 보관
   env.g.HtmlService.createTemplateFromFile = (name) => {
