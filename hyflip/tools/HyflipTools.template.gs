@@ -46,7 +46,7 @@ function ht_realConfig_() {
   return [
     ['모집학기', '2027-1', true],
     ['신청시작', new Date('2026-12-05T09:00:00+09:00')],
-    ['신청마감', new Date('2026-12-14T17:00:00+09:00')],
+    ['신청마감', new Date('2026-12-16T17:00:00+09:00')],   // 12/14 → 12/16 연장(12/14 결정)
     ['개발기간시작', new Date('2026-12-15T00:00:00+09:00')],
     ['개발기간종료', new Date('2027-02-19T00:00:00+09:00')],
     ['담당자연락처', '에듀테크혁신팀 02-2220-1406'],
@@ -378,7 +378,7 @@ function prepareRealSheet() {
   }
   ht_realConfig_().forEach(function (r) { ht_setConfig_(r[0], r[1], r[2]); });
   if (!ht_getConfig_('허용도메인')) ht_setConfig_('허용도메인', 'hanyang.ac.kr');
-  ht_log_(lines, '· 설정: 2027-1, 신청 2026-12-05 09:00 ~ 12-14 17:00, 개발 12-15 ~ 02-19, 발신계정 ' + HT_ACCOUNT + ', 학기종료일 2027-06-21');
+  ht_log_(lines, '· 설정: 2027-1, 신청 2026-12-05 09:00 ~ 12-16 17:00, 개발 12-15 ~ 02-19, 발신계정 ' + HT_ACCOUNT + ', 학기종료일 2027-06-21');
 
   const c = sh_(SHEET.COURSE), ch = headers_(c);
   let n = 0, tests = 0;

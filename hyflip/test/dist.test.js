@@ -35,7 +35,7 @@ test('[배포] 안내문: 주소가 모두 들어가고 남은 {자리표시}가
     assert.doesNotMatch(t, /\{[^}]*\}/, f + ': 자리표시 남음');
   });
   const mail = docs['교수안내_메일.md'];
-  ['12. 5.(토) 09:00', '12. 14.(월) 17:00', 'Smart-B', '개인정보서약서는 따로 내지', '@hanyang.ac.kr', '02-2220-1406'].forEach(k => assert.ok(mail.includes(k), '안내 메일에 ' + k));
+  ['12. 5.(토) 09:00', '12. 16.(수) 17:00', 'Smart-B', '개인정보서약서는 따로 내지', '@hanyang.ac.kr', '02-2220-1406'].forEach(k => assert.ok(mail.includes(k), '안내 메일에 ' + k));
 });
 
 test('[배포] QR 코드: 만든 PNG를 다시 읽으면 같은 주소', async () => {

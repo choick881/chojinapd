@@ -268,7 +268,7 @@ function installClock(env) {
     editStatus(id, '보완요청');
     const got = mailsTo(u, m0);
     check('C', '보완요청 → 메일(보완내용·기한)', got.length === 1 && got[0].body.includes('Pre-class 퀴즈') && got[0].body.includes('2026-12-24'), got.map((x) => x.body).join(','));
-    setNow('2026-12-20T10:00:00+09:00');   // 신청 마감(12/14 17:00) 이후
+    setNow('2026-12-20T10:00:00+09:00');   // 신청 마감(12/16 17:00) 이후
     const p = await ctx.newPage(); watch(p);
     await p.goto(base + '/?as=' + u);
     await p.waitForSelector('.apps');

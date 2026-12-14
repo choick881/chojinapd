@@ -45,7 +45,7 @@ function makeEnv(opts = {}) {
   const now = Date.now();
   const sheets = defaultSheets();
   // 2027-1 공문 설정값(docs/설정값_2027-1.md). 미리보기는 "지금"이 항상 신청기간 안이 되도록 시작일만 당깁니다.
-  const deadline = new Date('2026-12-14T17:00:00+09:00');
+  const deadline = new Date('2026-12-16T17:00:00+09:00');
   setCfg(sheets, '신청시작', new Date(Math.min(now - 86400000, new Date('2026-12-05T09:00:00+09:00').getTime())));
   setCfg(sheets, '신청마감', deadline.getTime() > now ? deadline : new Date(now + 14 * 86400000));
   setCfg(sheets, '개발기간시작', new Date('2026-12-15T00:00:00+09:00'));

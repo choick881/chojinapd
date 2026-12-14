@@ -131,14 +131,14 @@ test('[도구] prepareRealSheet: 실제 2027-1 값, 기존 PDF 폴더 유지, �
   const c = cfg(e);
   const f = (d, p) => e.g.Utilities.formatDate(d, 'Asia/Seoul', p);
   assert.equal(f(c['신청시작'], 'yyyy-MM-dd HH:mm'), '2026-12-05 09:00');
-  assert.equal(f(c['신청마감'], 'yyyy-MM-dd HH:mm'), '2026-12-14 17:00');
+  assert.equal(f(c['신청마감'], 'yyyy-MM-dd HH:mm'), '2026-12-16 17:00');
   assert.equal(f(c['개발기간종료'], 'yyyy-MM-dd'), '2027-02-19');
   assert.equal(c['발신계정'], ACC);
   assert.equal(c['PDF폴더ID'], before, '이미 있는 실제 폴더는 그대로');
   assert.match(log, /개설과목에 2027-1 과목이 없습니다/);
   assert.equal(e.state.triggers.length, 2);
   e.setUser('prof.x@hanyang.ac.kr');
-  assert.equal(e.g.getInitData().open, new Date() >= new Date('2026-12-05T09:00:00+09:00') && new Date() <= new Date('2026-12-14T17:00:00+09:00'));
+  assert.equal(e.g.getInitData().open, new Date() >= new Date('2026-12-05T09:00:00+09:00') && new Date() <= new Date('2026-12-16T17:00:00+09:00'));
 });
 
 test('[도구] prepareRealSheet: PDF폴더ID가 비어 있거나 테스트 폴더면 실제 폴더를 만들어 넣는다', () => {
