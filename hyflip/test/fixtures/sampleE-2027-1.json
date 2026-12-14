@@ -1,0 +1,266 @@
+{
+ "label": "샘플E_경영정보시스템",
+ "note": "2026-12 공문 접수분(2027-1, 비식별). 학수번호는 원본에 없어 TEST0005로 둠. 옛 서식에 없는 개발구분·촬영방식은 신규·셀프스튜디오로 가정. 희망 촬영 시기(새 칸)는 1월 상순~2월 중순 · 화·목 오전으로 가정. 원본 개발기간(2026-11-24~2027-02-28)은 옛 서식 값이고 시스템 설정(12-15~02-19)을 따름. 원본 7쪽의 채용용 개인정보 동의서·보안서약서는 이 사업에 필요 없음(온라인 동의로 대신). 8주차 Mid-Exam·16주차 Final Exam = 시험, 나머지 14주 영상.",
+ "courseRow": [
+  "2027-1",
+  "TEST0005",
+  "01",
+  "경영정보시스템",
+  "Management Information Systems",
+  "경영학부",
+  3,
+  2,
+  "테스트교수E"
+ ],
+ "data": {
+  "consent": {
+   "required": true,
+   "optional": true,
+   "at": ""
+  },
+  "basic": {
+   "semester": "2027-1",
+   "courseCode": "TEST0005",
+   "section": "01",
+   "nameKo": "경영정보시스템",
+   "nameEn": "Management Information Systems",
+   "dept": "경영학부",
+   "grade": "2",
+   "credits": 3,
+   "prof": "테스트교수E",
+   "org": "경영대학 경영학부",
+   "position": "조교수",
+   "phone": "010-0000-0005",
+   "classType": "Smart-F",
+   "creditPlan": "3학점(온1.5+오1.5)",
+   "devType": "신규",
+   "shootType": "셀프스튜디오",
+   "shootPeriods": [
+    "1월 상순",
+    "1월 중순",
+    "1월 하순",
+    "2월 상순",
+    "2월 중순"
+   ],
+   "shootNote": "화·목 오전",
+   "courseManual": false
+  },
+  "overview": {
+   "purpose": "◦ 최신 경영정보시스템 관련 사례를 분석하여 학생들이 실무에서 어떻게 적용되는지 이해하고 문제 해결 능력을 키울 수 있음\n◦ 인공지능 등 최신 기술 트렌드 및 관련 이슈들을 학습하여 급변하는 경영 환경에 유연하게 대응할 수 있는 능력을 배양\n◦ 정보시스템을 통합적으로 이해하고 활용하는 능력을 기르도록 함",
+   "features": "◦ 다양한 기업의 정보시스템 적용 사례를 분석하여 학생들이 이론을 실제 상황에 적용하는 능력을 키울 수 있음\n◦ 인공지능, 빅데이터, 클라우드 등 급변하는 기술 환경에 대한 논의를 통해 학생들이 최신 경향을 이해하고 미래의 변화에 대비할 수 있음\n◦ 과목 특성상 경영학적 사고와 컴퓨터공학적 기술을 융합하여 학습함으로써, 다학제적인 문제 해결 능력을 배양할 수 있음",
+   "effects": "◦ 학생들은 실제 기업 사례를 더욱 풍부하게 다룸으로써 진행된 논의를 통해 배운 내용을 실무에 적용할 수 있는 능력을 갖출 수 있음\n◦ 수업 시간에 더 많은 토론과 실제 사례 분석이 가능해져 학생들의 비판적 사고와 문제 해결 능력이 향상될 것이며, 사전 학습과 수업 중 활동을 통해 학생들은 자기주도적으로 학습하는 능력을 키우게 됨\n◦ 경영학적 사고와 컴퓨터공학적 사고 융합을 통해 복잡한 경영 문제를 창의적으로 해결할 수 있는 능력을 키우게 됨",
+   "summaryKo": "◦ 본 과목은 정보 기술 사용의 진화와 경영을 위한 정보 기술의 적용과 관련된 문제들을 다룬다. 본 교과목은 학생들이 정보 기술 경영과 관련된 다양한 과제, 기회 및 리스크를 이해할 수 있도록 설계되었다. 이를 통해 학생들은 조직 내에서 효율적이고 효과적이며 윤리적인 방식으로 정보 시스템을 구현하고 관리하는데 관련된 과거, 현재 및 미래의 문제를 탐구하게 된다. 현대 정보 기술의 영향과 영향은 비즈니스 패러다임의 변화를 이끌었으며, 본 교과목은 현대 비즈니스 조직의 비즈니스 프로세스, 전략, 구조 및 아키텍처의 이러한 변화에 초점을 맞춘다.",
+   "summaryEn": "◦ The Management Information Systems course deals with the issues related to the evolution of the use of information-related technologies and the application of information technology for management. This course is designed to help students understand the various challenges, opportunities, and risks involved in information technology management. Throughout this course, students will be exploring past, current, and future issues that are involved in implementing and managing information systems in an efficient, effective, and ethical manner within organizations. The influence and impact of modern information technology has led to a shift in business paradigm. This course focuses on such changes in business process, strategy, structure, and architecture of modern business organizations.",
+   "goals": "◦ 학생들은 경영정보시스템 개념에 대해 학습한다.\n◦ 학생들은 경영정보시스템 관련 이슈에 대해 학습한다.\n◦ 학생들은 경영정보시스템 활용 사례에 대해 학습한다."
+  },
+  "strategy": {
+   "pre": "◦ 교수자가 제공하는 동영상 강의를 시청하여 주요 개념과 이론을 사전에 학습\n◦ 강의 시청 후, 이해도를 점검하기 위해 간단한 퀴즈를 풀도록 함",
+   "inClass": "◦ 강의 내용에 대한 실제 사례를 소개하며, 관련 문제를 서로 논의하도록 함\n◦ 사례 논의를 바탕으로 학생들은 알고 있는 유사 사례를 서로 소개하고 관련 문제를 논의하도록 함",
+   "post": "◦ 수업에서 배운 내용을 바탕으로 관련된 최신 뉴스나 기사를 온라인에서 찾아보고, 이를 통해 학습 내용을 확장\n◦ 교수자가 학생들에게 지속적인 피드백을 제공하고, 학습 진행 상황을 점검하여 추가적인 학습 지도를 함",
+   "evalItems": [
+    {
+     "name": "출석",
+     "pct": 20,
+     "desc": "수업의 참여도"
+    },
+    {
+     "name": "중간고사",
+     "pct": 30,
+     "desc": "중간고사 점수"
+    },
+    {
+     "name": "기말고사",
+     "pct": 40,
+     "desc": "기말고사 점수"
+    },
+    {
+     "name": "학습 참여도",
+     "pct": 10,
+     "desc": "관련 사례 발표/논의/제안"
+    }
+   ],
+   "evalCriteria": "◦ 출석 : 수업의 참여도\n◦ 중간고사 : 중간고사 점수\n◦ 기말고사 : 기말고사 점수\n◦ 학습참여도 : 관련 사례 발표/논의/제안",
+   "textbook": "Management Information Systems: Managing the Digital Firm / Kenneth Laudon, Jane Laudon",
+   "subTextbook": "",
+   "etc": ""
+  },
+  "weeks": [
+   {
+    "topic": "Information Systems in Global Business Today",
+    "pre": "How are information systems transforming business, and why are they so essential for running and managing a business today?",
+    "intro": "Pre-class 퀴즈에 대한 풀이 및 핵심내용 논의 (10분)",
+    "deep": "케이스 스터디(Adyen and Fintech)를 통한 학습내용 적용 및 관련 질문 논의 (40분)",
+    "wrap1": "유사 사례 공유 및 핵심내용 요약정리 (20분)",
+    "wrap2": "온라인을 통한 흥미로운 기사 혹은 이슈 수집 유도 (5분)",
+    "minutes": 75,
+    "no": 1,
+    "type": "영상"
+   },
+   {
+    "topic": "Global E-business and Collaboration",
+    "pre": "What are business processes? How are they related to information systems?",
+    "intro": "Pre-class 퀴즈에 대한 풀이 및 핵심내용 논의 (10분)",
+    "deep": "케이스 스터디(Is Social Business Good Business?)를 통한 학습내용 적용 및 관련 질문 논의 (40분)",
+    "wrap1": "유사 사례 공유 및 핵심내용 요약정리 (20분)",
+    "wrap2": "온라인을 통한 흥미로운 기사 혹은 이슈 수집 유도 (5분)",
+    "minutes": 75,
+    "no": 2,
+    "type": "영상"
+   },
+   {
+    "topic": "Information Systems, Organizations, and Strategy",
+    "pre": "Which feature of organizations do managers need to know about to build and use information systems successfully?",
+    "intro": "Pre-class 퀴즈에 대한 풀이 및 핵심내용 논의 (10분)",
+    "deep": "케이스 스터디(The Evolution of the UK Grocery Market)를 통한 학습내용 적용 및 관련 질문 논의 (40분)",
+    "wrap1": "유사 사례 공유 및 핵심내용 요약정리 (20분)",
+    "wrap2": "온라인을 통한 흥미로운 기사 혹은 이슈 수집 유도 (5분)",
+    "minutes": 75,
+    "no": 3,
+    "type": "영상"
+   },
+   {
+    "topic": "Ethical and Social Issues in Information Systems",
+    "pre": "What ethical, social, and political issues are raised by information systems?",
+    "intro": "Pre-class 퀴즈에 대한 풀이 및 핵심내용 논의 (10분)",
+    "deep": "케이스 스터디(Facebook Privacy)를 통한 학습내용 적용 및 관련 질문 논의 (40분)",
+    "wrap1": "유사 사례 공유 및 핵심내용 요약정리 (20분)",
+    "wrap2": "온라인을 통한 흥미로운 기사 혹은 이슈 수집 유도 (5분)",
+    "minutes": 75,
+    "no": 4,
+    "type": "영상"
+   },
+   {
+    "topic": "IT Infrastructure and Emerging Technologies",
+    "pre": "What is IT infrastructure, and what are the stages and drivers of IT infrastructure evolution?",
+    "intro": "Pre-class 퀴즈에 대한 풀이 및 핵심내용 논의 (10분)",
+    "deep": "케이스 스터디(Project JEDI)를 통한 학습내용 적용 및 관련 질문 논의 (40분)",
+    "wrap1": "유사 사례 공유 및 핵심내용 요약정리 (20분)",
+    "wrap2": "온라인을 통한 흥미로운 기사 혹은 이슈 수집 유도 (5분)",
+    "minutes": 75,
+    "no": 5,
+    "type": "영상"
+   },
+   {
+    "topic": "Foundations of Business Intelligence (I)",
+    "pre": "What are the problems of managing data resources in a traditional file environment?",
+    "intro": "Pre-class 퀴즈에 대한 풀이 및 핵심내용 논의 (10분)",
+    "deep": "케이스 스터디(Cloud Database Tools Help Vodafone Fiji)를 통한 학습내용 적용 및 관련 질문 논의 (40분)",
+    "wrap1": "유사 사례 공유 및 핵심내용 요약정리 (20분)",
+    "wrap2": "온라인을 통한 흥미로운 기사 혹은 이슈 수집 유도 (5분)",
+    "minutes": 75,
+    "no": 6,
+    "type": "영상"
+   },
+   {
+    "topic": "Foundations of Business Intelligence (II)",
+    "pre": "What are the major capabilities of database management systems (DBMS), and why is a relational DBMS so powerful?",
+    "intro": "Pre-class 퀴즈에 대한 풀이 및 핵심내용 논의 (10분)",
+    "deep": "케이스 스터디(Big Data Takes On the COVID-19 Pandemic)를 통한 학습내용 적용 및 관련 질문 논의 (40분)",
+    "wrap1": "유사 사례 공유 및 핵심내용 요약정리 (20분)",
+    "wrap2": "온라인을 통한 흥미로운 기사 혹은 이슈 수집 유도 (5분)",
+    "minutes": 75,
+    "no": 7,
+    "type": "영상"
+   },
+   {
+    "topic": "Mid-Exam",
+    "pre": "",
+    "intro": "",
+    "deep": "",
+    "wrap1": "",
+    "wrap2": "",
+    "minutes": "",
+    "no": 8,
+    "type": "시험"
+   },
+   {
+    "topic": "Telecommunications, the Internet, and Wireless Technology",
+    "pre": "What are the principal components of telecommunications networks and key networking technologies?",
+    "intro": "Pre-class 퀴즈에 대한 풀이 및 핵심내용 논의 (10분)",
+    "deep": "케이스 스터디(Google, Apple, and Facebook Battle)를 통한 학습내용 적용 및 관련 질문 논의 (40분)",
+    "wrap1": "유사 사례 공유 및 핵심내용 요약정리 (20분)",
+    "wrap2": "온라인을 통한 흥미로운 기사 혹은 이슈 수집 유도 (5분)",
+    "minutes": 75,
+    "no": 9,
+    "type": "영상"
+   },
+   {
+    "topic": "Securing Information Systems",
+    "pre": "Why are information systems vulnerable to destruction, error, and abuse?",
+    "intro": "Pre-class 퀴즈에 대한 풀이 및 핵심내용 논의 (10분)",
+    "deep": "케이스 스터디(Bulgaria: A Whole Nation Hacked)를 통한 학습내용 적용 및 관련 질문 논의 (40분)",
+    "wrap1": "유사 사례 공유 및 핵심내용 요약정리 (20분)",
+    "wrap2": "온라인을 통한 흥미로운 기사 혹은 이슈 수집 유도 (5분)",
+    "minutes": 75,
+    "no": 10,
+    "type": "영상"
+   },
+   {
+    "topic": "E-commerce (I)",
+    "pre": "What are the unique features of e-commerce, digital markets, and digital goods?",
+    "intro": "Pre-class 퀴즈에 대한 풀이 및 핵심내용 논의 (10분)",
+    "deep": "케이스 스터디(Deliveroo: Australian Food Delivery App)를 통한 학습내용 적용 및 관련 질문 논의 (40분)",
+    "wrap1": "유사 사례 공유 및 핵심내용 요약정리 (20분)",
+    "wrap2": "온라인을 통한 흥미로운 기사 혹은 이슈 수집 유도 (5분)",
+    "minutes": 75,
+    "no": 11,
+    "type": "영상"
+   },
+   {
+    "topic": "E-commerce (II)",
+    "pre": "What are the principal e-commerce business and revenue models?",
+    "intro": "Pre-class 퀴즈에 대한 풀이 및 핵심내용 논의 (10분)",
+    "deep": "케이스 스터디(An iDEAL Solution)를 통한 학습내용 적용 및 관련 질문 논의 (40분)",
+    "wrap1": "유사 사례 공유 및 핵심내용 요약정리 (20분)",
+    "wrap2": "온라인을 통한 흥미로운 기사 혹은 이슈 수집 유도 (5분)",
+    "minutes": 75,
+    "no": 12,
+    "type": "영상"
+   },
+   {
+    "topic": "Managing Knowledge and Artificial Intelligence (I)",
+    "pre": "What is the role of knowledge management systems in business?",
+    "intro": "Pre-class 퀴즈에 대한 풀이 및 핵심내용 논의 (10분)",
+    "deep": "케이스 스터디(Do You Know Who Is Using Your Face?)를 통한 학습내용 적용 및 관련 질문 논의 (40분)",
+    "wrap1": "유사 사례 공유 및 핵심내용 요약정리 (20분)",
+    "wrap2": "온라인을 통한 흥미로운 기사 혹은 이슈 수집 유도 (5분)",
+    "minutes": 75,
+    "no": 13,
+    "type": "영상"
+   },
+   {
+    "topic": "Managing Knowledge and Artificial Intelligence (II)",
+    "pre": "What are artificial intelligence (AI) and machine learning? How do businesses use AI?",
+    "intro": "Pre-class 퀴즈에 대한 풀이 및 핵심내용 논의 (10분)",
+    "deep": "케이스 스터디(Are Self-Driving Cars Ready for the Road?)를 통한 학습내용 적용 및 관련 질문 논의 (40분)",
+    "wrap1": "유사 사례 공유 및 핵심내용 요약정리 (20분)",
+    "wrap2": "온라인을 통한 흥미로운 기사 혹은 이슈 수집 유도 (5분)",
+    "minutes": 75,
+    "no": 14,
+    "type": "영상"
+   },
+   {
+    "topic": "Enhancing Decision Making",
+    "pre": "What are the different types of decisions, and how does the decision-making process work?",
+    "intro": "Pre-class 퀴즈에 대한 풀이 및 핵심내용 논의 (10분)",
+    "deep": "케이스 스터디(Should an Algorithm Make Our Decisions?)를 통한 학습내용 적용 및 관련 질문 논의 (40분)",
+    "wrap1": "유사 사례 공유 및 핵심내용 요약정리 (20분)",
+    "wrap2": "온라인을 통한 흥미로운 기사 혹은 이슈 수집 유도 (5분)",
+    "minutes": 75,
+    "no": 15,
+    "type": "영상"
+   },
+   {
+    "topic": "Final Exam",
+    "pre": "",
+    "intro": "",
+    "deep": "",
+    "wrap1": "",
+    "wrap2": "",
+    "minutes": "",
+    "no": 16,
+    "type": "시험"
+   }
+  ]
+ }
+}
