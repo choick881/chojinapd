@@ -1,0 +1,201 @@
+<title>셀프스튜디오 12/4 점검표</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: 한 장짜리 현장 점검표. 왼쪽 상태 칩 + 항목, 위쪽에 진행 요약 */
+:root {
+  --bg: #f5f7fa; --surface: #ffffff; --fg: #17202b; --muted: #5b6673; --line: #d9dfe6;
+  --accent: #0e4c92; --accent-soft: #e3ecf7; --ok: #1f7a4d; --ok-soft: #e2f3ea; --warn: #a3520c; --warn-soft: #fbeedd;
+  --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11161d; --surface: #19212b; --fg: #e6ebf1; --muted: #9aa6b4; --line: #2c3743;
+  --accent: #7fb2ec; --accent-soft: #1d2e44; --ok: #6fd3a0; --ok-soft: #173326; --warn: #f0ad6b; --warn-soft: #3a2816; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #11161d; --surface: #19212b; --fg: #e6ebf1; --muted: #9aa6b4; --line: #2c3743;
+  --accent: #7fb2ec; --accent-soft: #1d2e44; --ok: #6fd3a0; --ok-soft: #173326; --warn: #f0ad6b; --warn-soft: #3a2816; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.6; }
+.wrap { max-width: 860px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 22px; }
+header { display: grid; gap: 6px; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; color: var(--accent); text-transform: uppercase; }
+h1 { font-size: 26px; line-height: 1.3; margin: 0; text-wrap: balance; }
+h2 { font-size: 17px; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.sub { color: var(--muted); max-width: 65ch; }
+.summary { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.bar { flex: 1 1 220px; height: 8px; background: var(--accent-soft); border-radius: 99px; overflow: hidden; }
+.bar i { display: block; height: 100%; width: 0; background: var(--ok); transition: width .2s; }
+.count { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 13px; color: var(--muted); }
+section { display: grid; gap: 10px; }
+.sec-head { display: grid; gap: 2px; }
+.sec-head p { color: var(--muted); font-size: 14px; }
+ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+li { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; }
+li.done { border-color: var(--ok); }
+li.fail { border-color: var(--warn); background: var(--warn-soft); }
+.state { grid-row: span 3; display: flex; flex-direction: column; gap: 6px; }
+.state button { font: inherit; font-size: 12px; font-weight: 600; min-width: 52px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.state button:focus-visible, .copy:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.state button[aria-pressed="true"].b-ok { background: var(--ok-soft); color: var(--ok); border-color: var(--ok); }
+.state button[aria-pressed="true"].b-ng { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+.what { font-weight: 600; min-width: 0; }
+.how { color: var(--muted); font-size: 14px; min-width: 0; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.tag { font-size: 12px; padding: 1px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
+.tag.auto { background: var(--ok-soft); color: var(--ok); }
+.tag.risk { background: var(--warn-soft); color: var(--warn); }
+.tag.self { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+textarea { grid-column: 2; font: inherit; font-size: 14px; width: 100%; box-sizing: border-box; min-height: 0; resize: vertical; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--fg); padding: 6px 8px; }
+textarea[hidden] { display: none; }
+.foot { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.copy { font: inherit; font-weight: 600; padding: 9px 16px; border-radius: 8px; border: 0; background: var(--accent); color: var(--surface); cursor: pointer; }
+.note { font-size: 13px; color: var(--muted); }
+#out { width: 100%; min-height: 120px; }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">HY FLIP 셀프스튜디오 예약 v1.1.0 · 2026-12-04 점검 · 12/15 선정 발표 전 시범 오픈</span>
+    <h1>12/4 내부 테스트 점검표 — 셀프스튜디오 예약</h1>
+    <p class="sub">자동 테스트·자동 점검으로는 확인할 수 없는 항목을 중심으로 모았습니다. 테스트용 프로젝트에서 순서대로 진행하고, 항목마다 통과·실패를 누르세요. 실패하면 메모 칸에 무엇이 보였는지 적어 주세요. 기록은 이 브라우저에만 저장됩니다.</p>
+  </header>
+
+  <div class="summary" aria-live="polite">
+    <span class="count" id="count">0 / 0 통과</span>
+    <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+    <span class="count" id="fails">실패 0</span>
+  </div>
+  <div class="legend">
+    <span><span class="tag auto">자동 통과</span> 가짜 서버 테스트는 통과, 실제 환경에서 한 번 더 확인</span>
+    <span><span class="tag risk">사람만</span> 자동 테스트로 확인 불가</span>
+    <span><span class="tag self">자동 점검</span> 테스트 프로젝트에서 runSelfTest가 실제 구글 환경으로 확인 → 자동점검 탭 ✅면 체크</span>
+  </div>
+
+  <div id="sections"></div>
+
+  <section>
+    <div class="sec-head"><h2>결과 정리</h2><p>버튼을 누르면 결과가 아래 칸에 정리되고 복사됩니다. Claude에게 그대로 붙여넣어 주시면 실패 항목부터 고치겠습니다.</p></div>
+    <div class="foot"><button class="copy" id="copy" type="button">결과 복사</button><span class="note" id="copied"></span></div>
+    <textarea id="out" readonly aria-label="정리된 결과"></textarea>
+  </section>
+</div>
+
+<script>
+const DATA = [
+  { id: 'prep', title: '0. 준비 (테스트 전날까지)', desc: '실제 예약 페이지·캘린더를 건드리지 않도록 테스트용 프로젝트에서 합니다. 모든 작업은 hyflip@hanyang.ac.kr로.', items: [
+    ['p0', '테스트용 프로젝트에서 prepareTestCopy → runSelfTest를 실행했고 자동점검 탭의 ❌가 0이다', 'docs/자동점검_실행.md A1~A3. 👀 항목은 아래 점검표에서 사람이 확인', ['self']],
+    ['p1', '관리 시트 이름이 "…예약 관리_테스트", 캘린더 이름이 "[테스트] HY FLIP 셀프스튜디오 ST0x"다', '실제 캘린더와 섞이지 않았는지 구글 캘린더 왼쪽 목록에서 확인', ['self']],
+    ['p2', '테스트 웹 앱을 배포하고 /exec 주소를 설정 탭 "웹앱 주소"에 넣었다', '이미 배포가 있으면 배포 관리 > ✏️ > 버전: 새 버전(주소 유지)', []],
+    ['p3', '테스트 계정을 준비했다', '교수 계정 2개(학교), 조교 또는 직원 계정 1개(학교), 개인 Gmail 1개', []],
+    ['p4', '설정 탭 값이 운영 기준과 같다', '운영 09:00~22:00, 1인 1일 8시간, 마감 18:00, 일반 28일 / 선정 56일, 촬영 유형 3종, 이용자 구분 5종 (docs/설정값_2027-1.md)', ['risk']],
+  ]},
+  { id: 'access', title: '1. 접근과 예약 화면', desc: '', items: [
+    ['a1', '개인 Gmail로 주소를 열면 접근이 막힌다', '구글 로그인 화면 또는 "학교 구글 계정으로 로그인해야" 안내', ['auto']],
+    ['a2', '교수·직원·조교 계정 모두 예약 화면이 열리고 위쪽에 "…계정으로 이용 중"이 보인다', '부서 계정이 아닌 개인 학교 계정으로', ['auto']],
+    ['a3', '휴대폰에서 화면이 옆으로 밀리지 않고 30분 칸·버튼이 누르기 쉽다', '', ['risk']],
+    ['a4', '스튜디오 카드에 위치·장비·내선이 맞게 보인다 (10곳)', '스튜디오 탭 값과 대조', ['risk']],
+    ['a5', '선정교수 탭에 넣은 계정은 "선정 교수 · 56일 앞까지" 표시, 그 외는 28일까지만 날짜 선택', '선정교수 탭에 테스트 교수 이메일을 잠시 넣고 확인 후 삭제', ['auto', 'self']],
+  ]},
+  { id: 'book', title: '2. 예약·메일·캘린더', desc: '', items: [
+    ['b1', '교수 계정 2개로 같은 스튜디오·같은 시간을 동시에 예약 → 한 명만 성공', '두 사람이 거의 동시에 확정 버튼', ['auto', 'risk']],
+    ['b2', '확정 메일이 실제로 도착하고, 메일 속 "내 예약" 링크가 /exec 주소로 열린다', '스팸함도 확인. 발신 이름 HY FLIP 에듀테크혁신팀', ['risk']],
+    ['b3', '스튜디오 캘린더(구글 캘린더 앱)에 [확정] 일정이 보이고, 이용자 이름은 담당자만 본다', '예약 화면에는 다른 사람 이름이 보이지 않아야 함', ['auto', 'self']],
+    ['b4', '조교 계정에서 "교수님 대신 예약" → 교수 메일함에 참조 메일 도착, 교수 계정 "내 예약"에도 보임', '', ['auto', 'self']],
+    ['b5', '담당자가 구글 캘린더에 종일 일정(점검)을 넣으면 그날 예약이 막힌다', '', ['auto', 'self']],
+    ['b6', '1인 하루 8시간을 넘기면 막히고, 지원 요청 임시 점유도 합산된다', '', ['auto', 'self']],
+  ]},
+  { id: 'support', title: '3. 촬영 지원 (담당자)', desc: '담당자 화면: 예약 주소 끝에 ?p=admin', items: [
+    ['s1', '촬영 지원 체크 → 담당자 알림 메일 → 담당자 화면에서 확정 → 결과 메일', '캘린더 일정이 노란색(확인 중)에서 확정으로 바뀌는지', ['auto', 'self']],
+    ['s2', '주말·공휴일·근무시간 밖은 촬영 지원 칸이 비활성이다', '토요일 날짜로 확인', ['auto']],
+    ['s3', '반려는 사유를 써야 되고, 사유가 담긴 메일이 간다', '', ['auto', 'self']],
+    ['s4', '담당자 화면 "시간 변경"으로 시간을 옮기면 캘린더 일정도 옮겨지고 변경 메일이 간다', '', ['risk']],
+  ]},
+  { id: 'day', title: '4. 당일 — QR 체크인과 노쇼', desc: '', items: [
+    ['d1', 'QR 인쇄 탭에서 10곳 QR이 A4에 잘 인쇄되고, 휴대폰 카메라로 찍으면 체크인 화면이 열린다', '인쇄 미리보기에서 잘림 확인', ['risk']],
+    ['d2', '예약 시간 10분 전부터 체크인 가능, 다른 스튜디오 QR이면 거부', '', ['auto', 'self']],
+    ['d3', '체크인 없이 시작 60분이 지나면 10분 안에 노쇼 처리·안내 메일', '시간 트리거 jobNoShows (실행 기록에서 10분마다 도는지)', ['auto', 'self']],
+    ['d4', '학기 2번째 노쇼 → 30일 예약 제한 안내, 담당자 노쇼 해제 → 제한도 해제', '', ['auto', 'self']],
+  ]},
+  { id: 'ops', title: '5. 마감·자동 처리·운영', desc: '', items: [
+    ['o1', '이용 전날 18:00 이후 "내 예약"에서 취소 버튼이 사라진다', '', ['auto']],
+    ['o2', '전날 15시 리마인더 메일이 도착한다', '실행 기록에서 jobReminders 확인', ['auto', 'self']],
+    ['o3', '관리 시트 "통계"·"이용자구분통계" 탭이 새벽 2시에 갱신된다', '', ['auto', 'self']],
+    ['o4', '예약 탭을 직접 고치지 말 것, 취소는 담당자 화면에서 — 운영 담당자에게 안내했다', 'docs/운영매뉴얼.md', ['risk']],
+    ['o5', '테스트 끝: cleanupSelfTest 실행, 테스트 계정 예약 정리', '', ['self']],
+  ]},
+];
+
+const KEY = 'studio-1204-v1';
+let st = {};
+try { st = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { st = {}; }
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const TAG = { auto: '<span class="tag auto">자동 통과</span>', risk: '<span class="tag risk">사람만</span>', self: '<span class="tag self">자동 점검</span>' };
+
+document.getElementById('sections').innerHTML = DATA.map(sec => `
+  <section>
+    <div class="sec-head"><h2>${esc(sec.title)}</h2>${sec.desc ? `<p>${esc(sec.desc)}</p>` : ''}</div>
+    <ol>${sec.items.map(([id, what, how, tags]) => `
+      <li id="li-${id}">
+        <div class="state">
+          <button type="button" class="b-ok" data-id="${id}" data-v="ok" aria-pressed="false">통과</button>
+          <button type="button" class="b-ng" data-id="${id}" data-v="ng" aria-pressed="false">실패</button>
+        </div>
+        <span class="what">${esc(what)}</span>
+        ${how ? `<span class="how">${esc(how)}</span>` : '<span></span>'}
+        <div class="tags">${(tags || []).map(t => TAG[t]).join('')}</div>
+        <textarea id="memo-${id}" data-memo="${id}" rows="2" placeholder="무엇이 보였는지 적어 주세요" aria-label="메모"></textarea>
+      </li>`).join('')}</ol>
+  </section>`).join('');
+
+const ALL = DATA.flatMap(s => s.items.map(i => i[0]));
+function paint() {
+  let ok = 0, ng = 0;
+  ALL.forEach(id => {
+    const v = (st[id] || {}).v, li = document.getElementById('li-' + id);
+    li.classList.toggle('done', v === 'ok'); li.classList.toggle('fail', v === 'ng');
+    li.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    const memo = document.getElementById('memo-' + id);
+    memo.hidden = !(v === 'ng' || (st[id] || {}).m);
+    if (memo.value !== ((st[id] || {}).m || '')) memo.value = (st[id] || {}).m || '';
+    if (v === 'ok') ok++; if (v === 'ng') ng++;
+  });
+  document.getElementById('count').textContent = ok + ' / ' + ALL.length + ' 통과';
+  document.getElementById('fails').textContent = '실패 ' + ng;
+  document.getElementById('fill').style.width = (ok / ALL.length * 100) + '%';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.state button'); if (!b) return;
+  const cur = st[b.dataset.id] || {};
+  cur.v = cur.v === b.dataset.v ? '' : b.dataset.v;
+  st[b.dataset.id] = cur; persist(); paint();
+  if (cur.v === 'ng') document.getElementById('memo-' + b.dataset.id).focus();
+});
+document.addEventListener('input', e => {
+  const id = e.target.dataset && e.target.dataset.memo; if (!id) return;
+  st[id] = Object.assign(st[id] || {}, { m: e.target.value }); persist();
+});
+function summary() {
+  const lines = ['HY FLIP 셀프스튜디오 12/4 내부 테스트 결과'];
+  DATA.forEach(sec => {
+    lines.push('', sec.title);
+    sec.items.forEach(([id, what]) => {
+      const s = st[id] || {}, mark = s.v === 'ok' ? '[통과]' : s.v === 'ng' ? '[실패]' : '[미확인]';
+      lines.push(mark + ' ' + what + (s.m ? '\n    메모: ' + s.m : ''));
+    });
+  });
+  return lines.join('\n');
+}
+document.getElementById('copy').addEventListener('click', () => {
+  const out = document.getElementById('out'), txt = summary(), msg = document.getElementById('copied');
+  out.value = txt;
+  const fallback = () => { out.focus(); out.select(); msg.textContent = '아래 칸이 선택됐습니다. Ctrl+C(⌘+C)로 복사하세요.'; };
+  try {
+    navigator.clipboard.writeText(txt).then(() => { msg.textContent = '복사했습니다.'; }, fallback);
+  } catch (e) { fallback(); }
+});
+paint();
+</script>
