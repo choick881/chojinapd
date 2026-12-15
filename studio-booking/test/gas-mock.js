@@ -193,7 +193,9 @@ function createGasEnv(opts) {
     },
   };
   vm.createContext(ctx);
-  LOAD_ORDER.forEach((f) => vm.runInContext(fs.readFileSync(path.join(SRC, f), 'utf8'), ctx, { filename: f }));
+  // opts.sourceFiles: 다른 코드 파일(예: 설치파일/Code.gs 한 파일)로 실행해 볼 때
+  const sources = opts.sourceFiles || LOAD_ORDER.map((f) => path.join(SRC, f));
+  sources.forEach((f) => vm.runInContext(fs.readFileSync(f, 'utf8'), ctx, { filename: path.basename(f) }));
 
   return {
     ctx, state,

@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test test/*.test.js",
     "check": "node scripts/check-syntax.js",
+    "bundle": "node scripts/make-paste-bundle.js",
     "dist": "node scripts/make-distribution.js",
     "preview": "node preview/server.js",
     "shots": "node preview/shots.js",

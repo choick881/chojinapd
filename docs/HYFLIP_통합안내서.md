@@ -164,7 +164,7 @@
 | 단계 | 모듈 A 신청 | 모듈 B 예약 |
 | --- | --- | --- |
 | 테스트 공간 | 실제 시트의 **사본**(이름에 ‘테스트’) | **테스트용 Apps Script 프로젝트**(시트 ‘_테스트’, 캘린더 ‘[테스트]’ 자동 생성) |
-| 코드 올리기 | `npm run setup:google` 또는 편집기에 5개 파일 붙여넣기(HyflipTools.gs 포함) | `npm run setup:google` 또는 편집기에 16개 파일 붙여넣기(StudioTools 포함) |
+| 코드 올리기 | `npm run setup:google` 또는 편집기에 5개 파일 붙여넣기(HyflipTools.gs 포함) | `npm run setup:google` 또는 편집기에 `studio-booking/설치파일/` 8개 붙여넣기(StudioTools 포함, 크롬 자동 번역 끄고 복사) |
 | 자동 점검 | ▶ `prepareTestCopy` → `runSelfTest` → ‘자동점검’ 탭 캡처 공유 → `cleanupSelfTest` | 같음 |
 | 실제 준비 | ▶ `prepareRealSheet` (테스트용 함수는 실제 쪽에서, 실제용 함수는 테스트 쪽에서 실행되지 않음) | 같음 |
 | 웹 앱 배포 | 실행: 나(hyflip@hanyang.ac.kr) · 액세스: 한양대학교 내 모든 사용자. 고치면 **배포 관리 → ✏️ → 새 버전**(주소·QR 유지) | 같음 |

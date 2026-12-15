@@ -18,7 +18,7 @@
 ## 바로가기
 - ⭐ **모듈 A·B 통합안내서(이용자·담당자)**: [../docs/HYFLIP_통합안내서.md](../docs/HYFLIP_통합안내서.md)
 - ⭐ **자동 점검 → 실제 예약 주소까지**: [docs/자동점검_실행.md](docs/자동점검_실행.md) (`src/StudioTools.js`)
-- 테스트 프로젝트 손으로 만들기(브라우저만): [docs/테스트사본_만들기.md](docs/테스트사본_만들기.md)
+- ⭐ **브라우저만으로 설치: [설치파일/](설치파일/README.md) 8개 붙여넣기** (순서: [docs/테스트사본_만들기.md](docs/테스트사본_만들기.md))
 - 설치: [docs/배포가이드.md](docs/배포가이드.md) · 배포 자동화: [docs/배포자동화.md](docs/배포자동화.md)
 - 운영: [docs/운영매뉴얼.md](docs/운영매뉴얼.md) · 시트 직접 입력: [docs/시트_직접입력_가이드.md](docs/시트_직접입력_가이드.md) · 2027-1 설정값: [docs/설정값_2027-1.md](docs/설정값_2027-1.md)
 - 정의서 검토(10항목 구현 확인표 포함): [docs/기능정의서_검토의견.md](docs/기능정의서_검토의견.md) · 변경내역: [v1.1.0](docs/변경내역_v1.1.0.md)
@@ -43,7 +43,8 @@ src/                 ← Apps Script로 올라가는 코드 (clasp rootDir)
   ui/*.html          화면
 test/                ← 규칙 단위 + 가짜 시트·캘린더 통합 + 자동 점검 도구 + 배포 자료 테스트
 preview/             ← 로컬 미리보기 서버, 화면 자동 점검·운영 시나리오(Playwright)
-scripts/             ← 구글 설정 마법사, clasp 배포(test/prod), 배포 자료(QR·안내문), 문법 검사
+scripts/             ← 구글 설정 마법사, clasp 배포(test/prod), 배포 자료(QR·안내문), 설치 꾸러미, 문법 검사
+설치파일/            ← 붙여넣기용 설치 꾸러미 8개(npm run bundle로 src/에서 생성, 직접 고치지 않음)
 ```
 
 ## 자동 테스트
@@ -54,11 +55,15 @@ npm install
 ```
 
 ```bash
-npm test          # 53개 테스트, 인터넷·구글 계정 필요 없음
+npm test          # 58개 테스트, 인터넷·구글 계정 필요 없음
 ```
 
 ```bash
 npm run check     # 문법 검사만
+```
+
+```bash
+npm run bundle    # src/ 를 고친 뒤 설치파일/ 다시 만들기(자동 테스트가 최신인지 확인)
 ```
 
 ```bash
